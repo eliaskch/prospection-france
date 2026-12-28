@@ -46,5 +46,13 @@
 "SIREN 123 456 789, RCS Strasbourg": "SIREN 123 456 789, RCS Strasbourg",
 "French law asks for a simple way to opt out in every cold email, not for a postal address. Sellbird adds these lines under each one; never to replies.": "La loi française demande un moyen simple de se désinscrire dans chaque email de prospection, pas une adresse postale. Sellbird ajoute ces lignes sous chaque email, jamais sous les réponses.",
 "Cold emails will go out without a way to opt out (compliance.opt_out_line). French law (CPCE, article L34-5) requires one in every cold email. Set it in sellbird.yaml (or sellbird.local.yaml if you trained Sellbird).": "Tes emails partiraient sans moyen de se désinscrire (compliance.opt_out_line). La loi française (CPCE, article L34-5) en exige un. Ajoute-le dans sellbird.local.yaml.",
-"Catch-all": "Incertaine"
+"Catch-all": "Incertaine",
+"Antigravity": "Antigravity",
+"Antigravity (Google plan) Quota": "Quota Antigravity (abonnement Google)",
+"Quota unavailable: Sellbird couldn't read your Google plan's limits (check the Antigravity sign-in and network).": "Quota indisponible : Sellbird n’a pas pu lire les limites de ton abonnement Google (vérifie la connexion à Antigravity et le réseau).",
+"The Google plan's usage limit is reached.": "La limite de ton abonnement Google est atteinte.",
+"Antigravity is signed out. Sign Antigravity in again (agy login) for the account Sellbird uses.": "Antigravity est déconnecté. Reconnecte ton compte Google avec la commande connexion-antigravity.",
+"Antigravity isn't signed in. Sign Antigravity in again (agy login) for the account Sellbird uses.": "Antigravity n’est pas connecté. Connecte ton compte Google avec la commande connexion-antigravity.",
+"Antigravity doesn't offer the model set in brain.model on this account.": "Antigravity ne propose pas le modèle choisi (brain.model) sur ce compte.",
+"The Antigravity program (agy) isn't installed.": "Le programme Antigravity (agy) n’est pas installé."
 }

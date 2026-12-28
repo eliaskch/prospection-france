@@ -278,5 +278,13 @@
 [
 "        escHtml(p.cost_note) + '</span></div>'",
 "        (p.cost_note === 'free' ? 'gratuit' : escHtml(p.cost_note)) + '</span></div>'"
+],
+[
+"'resets ' + formatDate",
+"'remise à zéro ' + formatDate"
+],
+[
+"<span class=\"chip\">dans <b>' + fmtTokens",
+"<span class=\"chip\">entrée <b>' + fmtTokens"
 ]
 ]

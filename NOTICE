@@ -2,7 +2,8 @@ MODIFIED VERSION / VERSION MODIFIÉE
 
 This is a modified version of Sellbird 0.5.0 (https://github.com/ethanplusai/sellbird),
 changed by EK Development in December 2026: French interface, French trades and
-OpenStreetMap search, website quality checks, HTML signatures, French email rules.
+OpenStreetMap search, website quality checks, HTML signatures, French email rules,
+Google Antigravity as an engine.
 It is not made, supported or endorsed by Sellbird. It is distributed under the
 same licence (AGPL-3.0-only). The EK Development name and logo
 (sellbird/web/brand-*) are not covered by that licence. The original notices follow, unchanged.

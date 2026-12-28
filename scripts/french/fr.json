@@ -786,7 +786,7 @@
 "Output": "Sortie",
 "Cache read": "Lecture du cache",
 "No usage recorded yet": "Aucune utilisation enregistrée",
-"Once Sellbird starts making model calls (Claude or Codex), every one is logged here with exact calls and tokens by provider, agent and task.": "Dès que Sellbird fera des appels au modèle (Claude ou Codex), chacun sera noté ici, avec le nombre exact d’appels et de jetons par fournisseur, assistant et tâche.",
+"Once Sellbird starts making model calls (Claude or Codex), every one is logged here with exact calls and tokens by provider, agent and task.": "Dès que Sellbird fera des appels au modèle (Claude, Codex ou Antigravity), chacun sera noté ici, avec le nombre exact d’appels et de jetons par fournisseur, assistant et tâche.",
 "By Provider (30 days)": "Par fournisseur (30 jours)",
 "Provider": "Fournisseur",
 "By Agent (30 days)": "Par assistant (30 jours)",
@@ -2052,7 +2052,7 @@
 "Every reply to your outreach, and how Sellbird handled it. Drafted answers wait for you in the Outbox.": "Toutes les réponses à ta prospection, et comment Sellbird les a traitées. Les réponses rédigées t’attendent dans les brouillons.",
 "The email addresses Sellbird sends from. Each one sends a limited number of cold emails a day, so more inboxes means more emails out. Replies stay on the inbox that started the thread.": "Les adresses email depuis lesquelles Sellbird envoie. Chacune envoie un nombre limité d’emails de prospection par jour, donc plus de boîtes mail veut dire plus d’emails envoyés. Les réponses restent sur la boîte mail qui a lancé la conversation.",
 "A running log of every action Sellbird's agents have taken.": "Un journal continu de toutes les actions faites par les assistants de Sellbird.",
-"Model usage on your subscription (Claude or Codex): calls and tokens by provider, agent and task. Subscription plans aren't billed per token, so there are no dollar costs here.": "Utilisation des modèles sur ton abonnement (Claude ou Codex) : appels et jetons par fournisseur, assistant et tâche. Les abonnements ne sont pas facturés au jeton, donc il n’y a aucun coût en dollars ici.",
+"Model usage on your subscription (Claude or Codex): calls and tokens by provider, agent and task. Subscription plans aren't billed per token, so there are no dollar costs here.": "Utilisation des modèles sur ton abonnement (Claude, Codex ou Antigravity) : appels et jetons par fournisseur, assistant et tâche. Les abonnements ne sont pas facturés au jeton, donc il n’y a aucun coût en dollars ici.",
 "Credentials are stored locally in": "Les identifiants sont enregistrés en local dans",
 "and never sent anywhere except the services themselves.": "et ne sont envoyés nulle part ailleurs que vers les services eux-mêmes.",
 "Email provider": "Fournisseur d’email",
@@ -2806,5 +2806,13 @@
 "SIREN 123 456 789, RCS Strasbourg": "SIREN 123 456 789, RCS Strasbourg",
 "French law asks for a simple way to opt out in every cold email, not for a postal address. Sellbird adds these lines under each one; never to replies.": "La loi française demande un moyen simple de se désinscrire dans chaque email de prospection, pas une adresse postale. Sellbird ajoute ces lignes sous chaque email, jamais sous les réponses.",
 "Cold emails will go out without a way to opt out (compliance.opt_out_line). French law (CPCE, article L34-5) requires one in every cold email. Set it in sellbird.yaml (or sellbird.local.yaml if you trained Sellbird).": "Tes emails partiraient sans moyen de se désinscrire (compliance.opt_out_line). La loi française (CPCE, article L34-5) en exige un. Ajoute-le dans sellbird.local.yaml.",
-"Catch-all": "Incertaine"
+"Catch-all": "Incertaine",
+"Antigravity": "Antigravity",
+"Antigravity (Google plan) Quota": "Quota Antigravity (abonnement Google)",
+"Quota unavailable: Sellbird couldn't read your Google plan's limits (check the Antigravity sign-in and network).": "Quota indisponible : Sellbird n’a pas pu lire les limites de ton abonnement Google (vérifie la connexion à Antigravity et le réseau).",
+"The Google plan's usage limit is reached.": "La limite de ton abonnement Google est atteinte.",
+"Antigravity is signed out. Sign Antigravity in again (agy login) for the account Sellbird uses.": "Antigravity est déconnecté. Reconnecte ton compte Google avec la commande connexion-antigravity.",
+"Antigravity isn't signed in. Sign Antigravity in again (agy login) for the account Sellbird uses.": "Antigravity n’est pas connecté. Connecte ton compte Google avec la commande connexion-antigravity.",
+"Antigravity doesn't offer the model set in brain.model on this account.": "Antigravity ne propose pas le modèle choisi (brain.model) sur ce compte.",
+"The Antigravity program (agy) isn't installed.": "Le programme Antigravity (agy) n’est pas installé."
 }

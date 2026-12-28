@@ -15,7 +15,7 @@ L'interface est entièrement en français.
 
 ## Installation
 
-Il faut Python 3.11 ou plus, une boîte mail, et un abonnement Claude (avec Claude Code) ou ChatGPT (avec Codex).
+Il faut Python 3.11 ou plus, une boîte mail, et un abonnement Claude (avec Claude Code), ChatGPT (avec Codex) ou Google (avec Antigravity, sous Linux).
 
 ```bash
 python3 -m venv .venv
@@ -39,6 +39,24 @@ compliance:
 ```
 
 La documentation détaillée est dans [`docs/`](docs/) (en anglais).
+
+## Utiliser Antigravity
+
+Sous Linux, installe `agy` (le programme officiel de Google) et `bubblewrap`, puis connecte un compte Google réservé à l'outil :
+
+```bash
+mkdir -p ~/.sellbird-agy
+HOME=~/.sellbird-agy agy login --no-browser
+```
+
+Ajoute ensuite dans `sellbird.local.yaml` :
+
+```yaml
+brain:
+  provider: antigravity
+```
+
+Chaque appel tourne dans un bac à sable, sans accès à tes fichiers ni aux commandes. La recherche web de Google ne peut pas être bloquée : l'outil demande seulement au modèle de ne pas s'en servir. Vérifie que les conditions de Google conviennent à ton usage.
 
 ## Règles françaises
 

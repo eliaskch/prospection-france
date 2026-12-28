@@ -40,7 +40,10 @@ _NON_RETRYABLE_PATTERNS = (
 )
 
 
-PROVIDER_LABELS = {"claude": "Claude", "codex": "Codex"}
+PROVIDER_LABELS = {"claude": "Claude", "codex": "Codex", "antigravity": "Antigravity"}
+# Providers that run through an adapter (sellbird/codex.py, sellbird/antigravity.py)
+# with the same run/preflight/fingerprint interface and CodexError failures.
+_ADAPTER_PROVIDERS = ("codex", "antigravity")
 
 # Settings key holding the brain's last health transition, for `sellbird
 # status` and the dashboard: {"provider", "status": "ok"|"paused", "reason",
@@ -130,6 +133,10 @@ class Brain:
                 model=self.model, reasoning_effort=self.config.reasoning_effort
             )
             self.quota = CodexQuotaClient(self.codex)
+        elif self.provider == "antigravity":
+            from sellbird.antigravity import AntigravityClient, AntigravityQuotaClient
+            self.codex = AntigravityClient(model=self.model)
+            self.quota = AntigravityQuotaClient(self.codex)
         else:
             # Lazy import avoids a cycle (quota -> usage -> state).
             from sellbird.integrations.quota import QuotaClient
@@ -166,7 +173,7 @@ class Brain:
         PROVIDER_RECHECK_SECONDS, so a persistent problem doesn't start
         runtimes every heartbeat.
         """
-        if self.provider != "codex":
+        if self.provider not in _ADAPTER_PROVIDERS:
             return await self._claude_preflight()
         from sellbird.codex import CodexError
 
@@ -184,11 +191,13 @@ class Brain:
                 return self.unavailable
             return str(e)  # transient: skip this cycle, check again next time
         except Exception as e:
-            return f"Codex preflight failed unexpectedly ({type(e).__name__})."
+            return f"{self.provider_label} preflight failed unexpectedly ({type(e).__name__})."
         if self.unavailable:
             await self._mark_available()
         elif not self._status_synced:
             logger.info(
+                "Antigravity ready: signed in, sandboxed, model known (no prompt sent)."
+                if self.provider == "antigravity" else
                 f"Codex ready: supported CLI, isolation verified, login and account "
                 f"valid, model {self.model or 'auto'} usable with no tools (no prompt sent).")
             # A pause recorded before a restart must not outlive the problem.
@@ -223,7 +232,7 @@ class Brain:
         return ""
 
     def _fingerprint(self):
-        if self.provider == "codex":
+        if self.provider in _ADAPTER_PROVIDERS:
             return self.codex.fingerprint()
         from sellbird.claude_runtime import fingerprint
         return fingerprint()
@@ -294,7 +303,7 @@ class Brain:
         if self.transport is not None:
             return await self._think_transport(prompt, expect_json=expect_json,
                                                timeout=timeout, agent=agent, task=task)
-        if self.provider == "codex":
+        if self.provider in _ADAPTER_PROVIDERS:
             return await self._think_codex(
                 prompt, session_id=session_id, timeout=timeout,
                 max_retries=max_retries, agent=agent, task=task,
@@ -458,15 +467,15 @@ class Brain:
         if paused:
             # Known not to work until the operator acts (or the limit
             # resets): don't start a runtime per call.
-            logger.debug(f"Codex call skipped: {paused}")
+            logger.debug(f"{self.provider_label} call skipped: {paused}")
             return ""
-        logger.debug(f"Brain call via Codex (label={session_id})")
+        logger.debug(f"Brain call via {self.provider_label} (label={session_id})")
         last_error = ""
         for attempt in range(max_retries + 1):
             if attempt > 0:
                 delay = RETRY_BASE_DELAY * (2 ** (attempt - 1))
                 logger.info(
-                    f"Retrying Codex call in {delay:.0f}s "
+                    f"Retrying {self.provider_label} call in {delay:.0f}s "
                     f"(attempt {attempt + 1}/{max_retries + 1})..."
                 )
                 await asyncio.sleep(delay)
@@ -475,13 +484,13 @@ class Brain:
                     prompt, timeout=timeout, skip_if=lambda: self.paused_reason)
             except CodexError as e:
                 if e.kind == "paused":
-                    logger.debug(f"Codex call skipped: {e}")
+                    logger.debug(f"{self.provider_label} call skipped: {e}")
                     return ""
                 last_error = str(e)
                 if e.retryable:
-                    logger.warning(f"Codex call failed: {e}")
+                    logger.warning(f"{self.provider_label} call failed: {e}")
                     continue
-                logger.error(f"Codex call failed: {e}")
+                logger.error(f"{self.provider_label} call failed: {e}")
                 if e.kind in _PERSISTENT_CODEX_KINDS:
                     await self._mark_unavailable(e)
                 elif e.kind == "usage_limit":
@@ -494,11 +503,11 @@ class Brain:
                 # Not expected (the adapter reports failures as CodexError);
                 # log only the type, since messages could carry call details.
                 # CancelledError is not an Exception, so shutdown propagates.
-                logger.error(f"Codex call failed unexpectedly ({type(e).__name__}).")
+                logger.error(f"{self.provider_label} call failed unexpectedly ({type(e).__name__}).")
                 return ""
 
             try:
-                await self.state.increment_usage(provider="codex")
+                await self.state.increment_usage(provider=self.provider)
             except Exception as e:
                 logger.warning(f"Failed to record usage counter: {e}")
             try:
@@ -509,7 +518,7 @@ class Brain:
             return result.text
 
         logger.error(
-            f"Codex call failed after {max_retries + 1} attempts. "
+            f"{self.provider_label} call failed after {max_retries + 1} attempts. "
             f"Last error: {last_error[:200]}"
         )
         return ""
@@ -526,8 +535,8 @@ class Brain:
             model=result.model,
             duration_ms=result.duration_ms,
             num_turns=1,
-            source="codex_app_server",
-            provider="codex",
+            source="codex_app_server" if self.provider == "codex" else "agy_print",
+            provider=self.provider,
             **result.usage,
         )
 

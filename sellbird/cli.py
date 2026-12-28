@@ -248,6 +248,8 @@ def cmd_status(args):
         by_provider = summary.get("usage_today_by_provider", {})
         print(f"  Claude calls today:   {by_provider.get('claude', summary['usage_today'])}")
         print(f"  Codex calls today:    {by_provider.get('codex', 0)}")
+        if by_provider.get("antigravity"):
+            print(f"  Antigravity today:    {by_provider['antigravity']}")
         from sellbird.config import compliance_notice, load_config, sending_notice
         loaded = None
         try:
@@ -292,7 +294,7 @@ def cmd_status(args):
             print("  Postal address:       MISSING")
             print(textwrap.fill(address_notice, width=72, initial_indent="                        ",
                                 subsequent_indent="                        "))
-        from sellbird.brain import BRAIN_STATUS_KEY, Brain, active_brain_status
+        from sellbird.brain import BRAIN_STATUS_KEY, PROVIDER_LABELS, Brain, active_brain_status
         from sellbird.config import ConfigError, load_brain_config
         try:
             brain_config = load_brain_config()
@@ -316,14 +318,14 @@ def cmd_status(args):
                     healthy = False
                     print(f"  Brain:                {label} NOT READY")
                     print(f"                        {problem}")
-                elif brain.provider == "codex":
+                elif brain.provider in ("codex", "antigravity"):
                     print(f"  Brain:                {label} ready (CLI, isolation, login, "
                           "model and account checked; no prompt sent)")
                 else:
                     print(f"  Brain:                {label} CLI isolation flags present "
                           "(login not checked: Claude is checked by its first call)")
         elif brain_status.get("status") == "paused":
-            label = {"claude": "Claude", "codex": "Codex"}.get(brain_status.get("provider"), "Brain")
+            label = PROVIDER_LABELS.get(brain_status.get("provider"), "Brain")
             print(f"  Brain:                {label} PAUSED since {brain_status.get('since', '?')}")
             print(f"                        {brain_status.get('reason', '')}")
         print()
@@ -336,6 +338,7 @@ def cmd_status(args):
 
 def cmd_usage(args):
     """Show brain usage: active provider's quota, totals, breakdowns."""
+    from sellbird.brain import PROVIDER_LABELS
     from sellbird.state import StateManager
     from sellbird.config import ConfigError, load_brain_config
 
@@ -359,13 +362,17 @@ def cmd_usage(args):
                 from sellbird.codex import CodexClient, CodexQuotaClient
                 windows = await CodexQuotaClient(
                     CodexClient(model=brain_config.model)).get_utilization()
+            elif provider == "antigravity":
+                from sellbird.antigravity import AntigravityClient, AntigravityQuotaClient
+                windows = await AntigravityQuotaClient(
+                    AntigravityClient(model=brain_config.model)).get_utilization()
             elif provider == "claude":
                 from sellbird.integrations.quota import QuotaClient
                 windows = await QuotaClient().get_utilization()
         except Exception:
             pass
 
-        label = {"claude": "Claude", "codex": "Codex"}.get(provider, "Brain")
+        label = PROVIDER_LABELS.get(provider, "Brain")
         print(f"\n  {label} Usage")
         print("  " + "=" * 52)
         if windows:
@@ -377,6 +384,8 @@ def cmd_usage(args):
         elif provider == "codex":
             print("  Quota gauge unavailable (check 'codex login', the Codex CLI "
                   "version, and network).")
+        elif provider == "antigravity":
+            print("  Quota gauge unavailable (check the Antigravity sign-in and network).")
         elif provider == "claude":
             print("  Quota gauge unavailable (run 'claude login' or check network).")
 
@@ -1358,7 +1367,7 @@ def main():
         help="Max pages to crawl (default: 100)",
     )
     sub.add_argument(
-        "--provider", choices=["claude", "codex"], default=None,
+        "--provider", choices=["claude", "codex", "antigravity"], default=None,
         help="Subscription to think with (default: the one in your config, else claude)",
     )
     sub.add_argument("--model", default=None, help="Model for this provider (default: provider default)")

@@ -1292,7 +1292,7 @@ async def get_stats():
         # get_usage_today use date.today()); SQLite's date('now') is UTC and
         # can select a different day's counts on either side of UTC midnight.
         usage = await query_db(
-            "SELECT claude_calls, codex_calls FROM usage_log WHERE date = ?",
+            "SELECT claude_calls, codex_calls, antigravity_calls FROM usage_log WHERE date = ?",
             (date.today().isoformat(),),
         )
         usage_today = (usage[0]["claude_calls"] or 0) if usage else 0
@@ -1306,6 +1306,7 @@ async def get_stats():
             "actions_total": action_count,
             "claude_calls_today": usage_today,
             "codex_calls_today": codex_today,
+            "antigravity_calls_today": (usage[0]["antigravity_calls"] or 0) if usage else 0,
             "brain_provider": _active_provider(),
             "brain_status": await _brain_status(),
         }
@@ -1353,11 +1354,14 @@ def _quota_client_for(provider: str, model: str = ""):
     """One cached quota reader per provider (and Codex model). Each reads
     only its own subscription, so a Claude gauge is never shown as Codex or
     vice versa, and Codex shows the bucket metering the configured model."""
-    key = (provider, model if provider == "codex" else "")
+    key = (provider, model if provider != "claude" else "")
     if key not in _quota_clients:
         if provider == "codex":
             from sellbird.codex import CodexClient, CodexQuotaClient
             _quota_clients[key] = CodexQuotaClient(CodexClient(model=model))
+        elif provider == "antigravity":
+            from sellbird.antigravity import AntigravityClient, AntigravityQuotaClient
+            _quota_clients[key] = AntigravityQuotaClient(AntigravityClient(model=model))
         elif provider == "claude":
             from sellbird.integrations.quota import QuotaClient
             _quota_clients[key] = QuotaClient()
@@ -2133,7 +2137,8 @@ def _agent_name() -> str:
     from sellbird.config import load_config
     try:
         cfg = load_config(str(_resolve_config_file()))
-        return {"claude": "Claude", "codex": "Codex"}.get(cfg.brain.provider, "Your agent")
+        return {"claude": "Claude", "codex": "Codex",
+                "antigravity": "Antigravity"}.get(cfg.brain.provider, "Your agent")
     except Exception:
         return "Your agent"
 
@@ -4179,7 +4184,8 @@ async def get_today():
         # Ordered by how much it blocks Sellbird from doing anything at all.
         brain = await _brain_status()
         if brain.get("status") == "paused":
-            who = "Codex" if brain.get("provider") == "codex" else "Sellbird's model"
+            who = {"codex": "Codex", "antigravity": "Antigravity"}.get(
+                brain.get("provider"), "Sellbird's model")
             items.append({
                 "key": "brain-paused", "tone": "bad",
                 "title": f"{who} is paused, so Sellbird is waiting",
