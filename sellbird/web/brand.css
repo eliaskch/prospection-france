@@ -1,0 +1,39 @@
+/* EK Development's colours and logo over Sellbird's own theme (app.css), kept in a
+   file of its own so an update of Sellbird doesn't undo them. */
+:root {
+  --subtle: #F1F1EE; --hover: #F7F7F5; --chip: #F1F1EE;
+  --line: #E6E5E0; --line2: #D3D2CB; --field-edge: #85847D;
+  --fg: #0A0A0A; --fg2: #55554F; --fg3: #6E6E68;
+  --accent: #1E2AF0; --accent-h: #1620BC; --on: #FFFFFF; --soft: #ECEDFE;
+  --accent-line: #C5C9FB; --chart-muted: #C5C9FB;
+  --active: #1E2AF0; --active-bg: #ECEDFE;
+  --note: #55554F; --note-bg: #F1F1EE; --track: #E6E5E0; --canvas: #F1F1EE; --c1: #1E2AF0;
+}
+:root[data-theme='dark'] {
+  --surface: #0A0A0A; --subtle: #171717; --hover: #131313; --chip: #1C1C1C;
+  --line: #2A2A29; --line2: #3A3A38; --field-edge: #7A7A74;
+  --fg: #F1F1EE; --fg2: #B4B3AC; --fg3: #96958E;
+  --accent: #98A0FF; --accent-h: #B9BEFF; --on: #0A0A0A; --soft: #171A45;
+  --accent-line: #2E3488; --chart-muted: #2E3488;
+  --active: #98A0FF; --active-bg: #171A45;
+  --note: #B4B3AC; --note-bg: #1C1C1C; --track: #2A2A29; --canvas: #050505; --c1: #98A0FF;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+  --surface: #0A0A0A; --subtle: #171717; --hover: #131313; --chip: #1C1C1C;
+  --line: #2A2A29; --line2: #3A3A38; --field-edge: #7A7A74;
+  --fg: #F1F1EE; --fg2: #B4B3AC; --fg3: #96958E;
+  --accent: #98A0FF; --accent-h: #B9BEFF; --on: #0A0A0A; --soft: #171A45;
+  --accent-line: #2E3488; --chart-muted: #2E3488;
+  --active: #98A0FF; --active-bg: #171A45;
+  --note: #B4B3AC; --note-bg: #1C1C1C; --track: #2A2A29; --canvas: #050505; --c1: #98A0FF;
+  }
+}
+.logo {
+  aspect-ratio: 2145 / 260; background: var(--accent);
+  -webkit-mask-image: url('/static/brand-logo.svg'); mask-image: url('/static/brand-logo.svg');
+}
+.brandbtn::after {
+  content: 'Sellbird'; margin-left: 10px; padding-left: 10px;
+  border-left: 1px solid var(--line2); color: var(--fg3); font: 500 13px/1 var(--sans);
+}

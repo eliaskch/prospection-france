@@ -1,0 +1,282 @@
+[
+[
+"'placeholder=\"Paste your TrulyInbox API key\" aria-label=\"TrulyInbox API key\" '",
+"'placeholder=\"Colle ta clé API TrulyInbox\" aria-label=\"Clé API TrulyInbox\" '"
+],
+[
+"title=\"A reply keeps its subject so it stays in the thread\"",
+"title=\"Une réponse garde son objet pour rester dans la conversation\""
+],
+[
+" to a stage\" onchange=",
+" vers une étape\" onchange="
+],
+[
+"aria-label=\"Open ' + escHtml(ib",
+"aria-label=\"Ouvrir ' + escHtml(ib"
+],
+[
+"' · watching \"' + escHtml(m.term) + '\" · found '",
+"' · terme surveillé : « ' + escHtml(m.term) + ' » · trouvé '"
+],
+[
+"' <span class=\"muted\">(' + e.times + ' times)</span>'",
+"' <span class=\"muted\">(' + e.times + ' fois)</span>'"
+],
+[
+"aria-label=\"Ensuite ' + _calView + '\"",
+"aria-label=\"' + (_calView === 'month' ? 'Mois suivant' : 'Semaine suivante') + '\""
+],
+[
+"font-weight:400\">last ' +",
+"font-weight:400\">sur ' +"
+],
+[
+"' out, ' +",
+"' en sortie, ' +"
+],
+[
+"=== 'call' ? 'calls' : 'texts')",
+"=== 'call' ? 'appels' : 'SMS')"
+],
+[
+"=== 'granted' ? 'yes' : 'retiré')",
+"=== 'granted' ? 'oui' : 'retiré')"
+],
+[
+"'À ne pas avoir', 'exclude', 'disqualifiers'",
+"'À ne pas avoir', 'exclude', 'critères éliminatoires'"
+],
+[
+"'Thinking...'",
+"'Réflexion en cours…'"
+],
+[
+"'Writing...'",
+"'Rédaction en cours…'"
+],
+[
+"'Saved.'",
+"'Enregistré.'"
+],
+[
+"'Copied.'",
+"'Copié.'"
+],
+[
+"textContent = 'authorized'",
+"textContent = 'autorisé'"
+],
+[
+".toFixed(4) : 'free')",
+".toFixed(4) : 'gratuit')"
+],
+[
+"stat('Coût', 'free')",
+"stat('Coût', 'gratuit')"
+],
+[
+"/free|included/i",
+"/free|included|gratuit|inclus/i"
+],
+[
+"<span class=\"tl-agent\">' + escHtml(a.agent)",
+"<span class=\"tl-agent\">' + escHtml(frMot(a.agent))"
+],
+[
+"<span class=\"name\">' + escHtml(r.stage)",
+"<span class=\"name\">' + escHtml(frMot(r.stage))"
+],
+[
+"escHtml(c.industry)",
+"escHtml(frMot(c.industry))"
+],
+[
+"escHtml([company.industry, company.location]",
+"escHtml([frMot(company.industry), company.location]"
+],
+[
+"escHtml(r.email_status)",
+"escHtml(frMot(r.email_status))"
+],
+[
+"escHtml(d.mode)",
+"escHtml(frMot(d.mode))"
+],
+[
+"escHtml(b.source || 'you')",
+"escHtml(frMot(b.source || 'you'))"
+],
+[
+"word[t.status] || escHtml(t.status)",
+"word[t.status] || escHtml(frMot(t.status))"
+],
+[
+"word[d.status] || escHtml(d.status)",
+"word[d.status] || escHtml(frMot(d.status))"
+],
+[
+"kinds[w.kind] || w.kind",
+"kinds[w.kind] || frMot(w.kind)"
+],
+[
+"escHtml(String(d.intent).replace(/_/g, ' '))",
+"escHtml(frMot(d.intent))"
+],
+[
+"escHtml(String(d.to || '').replace(/_/g, ' '))",
+"escHtml(frMot(d.to))"
+],
+[
+"escHtml(String(t.status).replace(/_/g, ' '))",
+"escHtml(frMot(t.status))"
+],
+[
+"String(ev.data.from || '').replace(/_/g, ' ')",
+"frMot(ev.data.from)"
+],
+[
+"String(ev.data.to || '').replace(/_/g, ' ')",
+"frMot(ev.data.to)"
+],
+[
+"String(ev.data.intent || '').replace(/_/g, ' ')",
+"frMot(ev.data.intent)"
+],
+[
+"const label = String(status || 'unknown').replace(/_/g, ' ');",
+"const label = frMot(status || 'unknown');"
+],
+[
+"|| String(key || '').replace(/_/g, ' ').replace(",
+"|| frMot(key).replace("
+],
+[
+": String(s).replace(/_/g, ' ').replace(/^./,",
+": frMot(s).replace(/^./,"
+],
+[
+"'<p class=\"s mono\">' + escHtml(q.method) + ' ' + escHtml(q.path) + '</p>",
+"'<p class=\"s\">' + (q.method === 'GET' ? 'Lecture' : 'Demande') + '</p>"
+],
+[
+"'<span class=\"sig-code\">' + escHtml(sig.code) + '</span></div>'",
+"'</div>'"
+],
+[
+"</code> envoyé à <code>mentions",
+"</code> à <code>mentions"
+],
+[
+"'someone') + ' envoyé à '",
+"'quelqu’un') + ' vers '"
+],
+[
+"<span class=\"muted\">envoyé à</span>",
+"<span class=\"muted\">à</span>"
+],
+[
+"md(r.start) + ' envoyé à '",
+"md(r.start) + ' au '"
+],
+[
+"escHtml(w.start) + ' envoyé à '",
+"escHtml(w.start) + ' à '"
+],
+[
+"escHtml(q.start || '') + ' envoyé à '",
+"escHtml(q.start || '') + ' à '"
+],
+[
+"escHtml(t.quiet_start) + ' envoyé à '",
+"escHtml(t.quiet_start) + ' à '"
+],
+[
+"frMot(ev.data.from) + ' envoyé à '",
+"frMot(ev.data.from) + ' → '"
+],
+[
+"<kbd>K</kbd> move, '",
+"<kbd>K</kbd> se déplacer, '"
+],
+[
+"'Premier email' : 'Follow-up'",
+"'Premier email' : 'Relance'"
+],
+[
+"=== 1 ? 'inbox' : 'inboxes') + ', <b>'",
+"=== 1 ? 'boîte mail' : 'boîtes mail') + ', <b>'"
+],
+[
+"r('Follow-ups', ",
+"r('Relances', "
+],
+[
+"<span class=\"optional-tag\">optional</span>",
+"<span class=\"optional-tag\">facultatif</span>"
+],
+[
+"cal.example.com/you/15min",
+"cal.exemple.fr/toi/15min"
+],
+[
+"' myself</label>'",
+"' moi-même</label>'"
+],
+[
+"(talking === 1 ? ' is' : ' are') +",
+"(talking === 1 ? ' est' : ' sont') +"
+],
+[
+"' to confirm\">'",
+"' pour confirmer\">'"
+],
+[
+"d.total + ' on</b>'",
+"d.total + ' actifs</b>'"
+],
+[
+"aria-label=\"Précédent ' + _calView + '\"",
+"aria-label=\"' + (_calView === 'month' ? 'Mois précédent' : 'Semaine précédente') + '\""
+],
+[
+"(d.calls || 0) + ' calls\">",
+"(d.calls || 0) + ' appels\">"
+],
+[
+"escHtml(g.name) + '</h2>",
+"escHtml(frText(g.name)) + '</h2>"
+],
+[
+"<b>' + escHtml(f.name)",
+"<b>' + escHtml(frText(f.name))"
+],
+[
+"data.reoon_api_key_set, 'set')",
+"data.reoon_api_key_set, 'enregistrée')"
+],
+[
+"data.zerobounce_api_key_set, 'set')",
+"data.zerobounce_api_key_set, 'enregistrée')"
+],
+[
+"data.hunter_api_key_set, 'set')",
+"data.hunter_api_key_set, 'enregistrée')"
+],
+[
+"['Catch-all', 'waiting']",
+"['Incertaine', 'waiting']"
+],
+[
+"map(([k, v]) => k + ': ' + v)",
+"map(([k, v]) => frText(k) + ' : ' + ({yes: 'oui', no: 'non'}[v] || v))"
+],
+[
+"idéal pour les catch-all M365/Workspace",
+"idéal pour les adresses incertaines (Microsoft 365, Google Workspace)"
+],
+[
+"        escHtml(p.cost_note) + '</span></div>'",
+"        (p.cost_note === 'free' ? 'gratuit' : escHtml(p.cost_note)) + '</span></div>'"
+]
+]

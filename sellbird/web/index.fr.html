@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="same-origin">
+<title>Sellbird</title>
+<!-- First, so the token leaves the address bar before anything else runs. -->
+<script src="/static/auth.js"></script>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/brand.css">
+<link rel="icon" href="/static/brand-icon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<!-- One icon set: 24px grid, 1.75 stroke, currentColor. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-company" viewBox="0 0 24 24"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/><path d="M4 21h16"/></symbol>
+    <symbol id="i-today" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-5h4v5"/></symbol>
+    <symbol id="i-signals" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></symbol>
+    <symbol id="i-discover" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-companies" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7.5h.01M15 7.5h.01M9 11.5h.01M15 11.5h.01M9 15.5h.01M15 15.5h.01"/></symbol>
+    <symbol id="i-contacts" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+    <symbol id="i-campaigns" viewBox="0 0 24 24"><path d="M21 3 10 14"/><path d="M21 3 14.5 21l-4.5-7-7-4.5z"/></symbol>
+    <symbol id="i-inboxes" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-outbox" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5l1.5-3h5"/><path d="M5.5 5h13L21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6z"/></symbol>
+    <symbol id="i-conversations" viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+    <symbol id="i-usage" viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+    <symbol id="i-controls" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M17.75 3h3.07l-6.71 7.67L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.18-8.2L2 3h6.33l4.38 5.79L17.75 3Zm-1.08 16.18h1.7L7.4 4.72H5.57l11.1 14.46Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+  </defs>
+</svg>
+
+<!-- Shown whenever the API refuses this tab (no token, a wrong one, or none on the server). -->
+<div id="lock-screen"
+     style="display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:24px">
+  <div class="card" style="max-width:500px;width:100%">
+    <h2>Tableau de bord verrouillé</h2>
+    <p class="lede" id="lock-reason" role="alert"></p>
+    <p class="lede">Ouvre le lien qui <code>sellbird dashboard</code> s’est affiché dans ton terminal, ou lance <code>sellbird dashboard --url</code> pour l’afficher à nouveau. Tu peux aussi coller la clé d’accès depuis <code>data/dashboard-token</code>:</p>
+    <form onsubmit="unlockWithToken(event)" class="form-row">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label" for="lock-token">Clé d’accès du tableau de bord</label>
+        <input type="password" class="form-input" id="lock-token" autocomplete="off" spellcheck="false">
+      </div>
+      <button class="btn btn-primary" type="submit">Déverrouiller</button>
+    </form>
+  </div>
+</div>
+
+<div class="frame" id="frame">
+<div class="shell">
+
+<header class="brandrow">
+  <a class="brandbtn" href="#today" onclick="goTab('today');return false" aria-label="Sellbird, Aujourd’hui"><span class="logo" role="img" aria-label="Sellbird"></span></a>
+  <button type="button" class="engine" id="header-status" onclick="goTab('controls')" title="Ouvrir les commandes du moteur">
+    <span class="status-dot stopped" id="header-dot"></span>
+    <span id="header-status-text">Vérification…</span>
+  </button>
+  <button type="button" class="agentchip not-connected" id="agent-chip" onclick="goTab('agent')" aria-label="Ton assistant. Ouvrir ses réglages"><span class="dot-live" aria-hidden="true"></span><span class="lbl">Ton assistant</span></button>
+  <div class="brand-tools">
+    <button type="button" class="tool-btn" onclick="loadCurrentTab()" title="Actualiser cette page" aria-label="Actualiser cette page"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+  </div>
+</header>
+
+<main class="content">
+<div class="inner" id="inner">
+
+<div id="screen-nav"></div>
+
+<!-- Today: what needs a human -->
+<div id="today" class="section active">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Aujourd’hui</h1>
+      <p id="today-lede">Ce qui t’attend, et où en est ta prospection.</p>
+    </div>
+  </div>
+
+  <div id="today-renamed"></div>
+
+  <div id="today-kpis"><div class="stats"><div class="stat ph"><span>&nbsp;</span><div class="stat-main"><b class="v">&nbsp;</b></div><span>&nbsp;</span></div><div class="stat ph"><span>&nbsp;</span><div class="stat-main"><b class="v">&nbsp;</b></div><span>&nbsp;</span></div><div class="stat ph"><span>&nbsp;</span><div class="stat-main"><b class="v">&nbsp;</b></div><span>&nbsp;</span></div><div class="stat ph"><span>&nbsp;</span><div class="stat-main"><b class="v">&nbsp;</b></div><span>&nbsp;</span></div></div></div>
+
+  <div class="secs one today-secs" id="today-secs">
+    <section class="sec" id="today-setup-sec" hidden>
+      <h2>Terminer la configuration <span class="h-right" id="today-setup-count"></span></h2>
+      <div id="today-setup"></div>
+    </section>
+    <section class="sec lead" id="today-needs">
+      <h2>Besoin de toi</h2>
+      <div id="today-queue"><div class="w"><span class="skel"></span><span class="skel"></span><span class="skel"></span></div></div>
+    </section>
+    <section class="sec" id="today-log-sec">
+      <h2><span id="today-log-title">Ce qu’a fait ton assistant</span> <a href="#log" onclick="goTab('log');return false">Tout afficher</a></h2>
+      <div id="today-activity"><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span></div>
+    </section>
+  </div>
+</div>
+
+<!-- One number over time: a chart, a range and the records behind it -->
+<div id="stat" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Contacts trouvés</h1>
+      <p></p>
+    </div>
+  </div>
+  <div id="stat-body"></div>
+</div>
+
+<!-- Everything the agent did, and everything you decided -->
+<div id="log" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Ce qu’a fait ton assistant</h1>
+      <p>Chaque ligne vient d’un enregistrement : ce que ton assistant a fait avec Sellbird, et ce que tu as décidé.</p>
+    </div>
+  </div>
+  <section class="sec"><div id="log-body"><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span></div></section>
+</div>
+
+<!-- Calendar: what goes out, day by day -->
+<div id="calendar" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Calendrier</h1>
+      <p>Ce qui part et quand, et qui a accepté un rendez-vous.</p>
+    </div>
+  </div>
+  <div id="calendar-body"></div>
+</div>
+
+<!-- Numbers: what the work brought in -->
+<div id="numbers" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Chiffres</h1>
+      <p>Personnes trouvées, emails envoyés et réponses, semaine par semaine et par campagne.</p>
+    </div>
+  </div>
+  <div id="numbers-body"></div>
+</div>
+
+<!-- Texts: drafted, approved by you, checked, sent -->
+<div id="texts" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">SMS</h1>
+      <p>Les SMS attendent ici ton approbation, puis partent avec ton propre numéro Twilio. Uniquement vers les personnes qui ont dit oui, jamais la nuit.</p>
+    </div>
+  </div>
+  <div id="texts-body"></div>
+</div>
+
+<!-- Everything Sellbird does: every part of the suite and its state -->
+<div id="suite" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Tout ce que fait Sellbird</h1>
+      <p>Chaque partie de la suite, ce qu’elle fait et si elle est réglée. Règle-la ici, ou demande à ton assistant.</p>
+    </div>
+  </div>
+  <div id="suite-body"></div>
+</div>
+
+<!-- Leads: people who came to you, what they sent, and the answer waiting -->
+<div id="leads" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Demandes entrantes</h1>
+      <p>Les personnes venues à toi : un formulaire rempli, ou une demande entrante ajoutée par toi ou ton assistant. Chacune reçoit une première réponse qui attend ton approbation.</p>
+    </div>
+  </div>
+  <div id="leads-body"></div>
+</div>
+
+<!-- Mentions: what people wrote about you, and what you do with each one -->
+<div id="mentions" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Mentions</h1>
+      <p>Les endroits où des gens ont parlé de toi, d’un concurrent ou de ce que tu vends. Transforme-en une en demande entrante, copie une réponse à publier toi-même, ou ignore-la. Sellbird ne publie jamais.</p>
+    </div>
+    <div class="page-actions"><button class="btn btn-secondary btn-sm" onclick="goTab('mentionsetup')">Ce qui est surveillé</button></div>
+  </div>
+  <div id="mentions-body"></div>
+</div>
+
+<!-- Brand mentions set up: the terms watched and where Sellbird looks -->
+<div id="mentionsetup" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Mentions de la marque</h1>
+      <p>Les noms et questions que Sellbird recherche, et où. Il vérifie plusieurs fois par jour. Il ne publie jamais et ne se connecte à aucun compte de réseau social.</p>
+    </div>
+    <div class="page-actions"><button class="btn btn-secondary btn-sm" onclick="checkMentions(this)"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Vérifier maintenant</button></div>
+  </div>
+  <div id="mentionsetup-body"></div>
+</div>
+
+<!-- Social: the playbooks your agent follows, and posts waiting for you -->
+<div id="social" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Réseaux sociaux</h1>
+      <p>Les marches à suivre de ton assistant, et les publications qu’il rédige. Chaque publication attend ton feu vert. Sellbird ne publie rien lui-même et ne garde aucun identifiant de réseau social.</p>
+    </div>
+  </div>
+  <div id="social-body"></div>
+</div>
+
+<!-- Texting and consent: the rules, the yes records, the do-not-contact numbers -->
+<div id="texting" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">SMS et consentement</h1>
+      <p>Qui a dit oui aux SMS et aux appels, qui ne doit jamais être contacté, et ton propre compte Twilio. Sellbird vérifie tout dans le code avant tout envoi.</p>
+    </div>
+  </div>
+  <div id="texting-body"></div>
+</div>
+
+<!-- Email records: SPF, DKIM, DMARC and MX on each sending domain -->
+<div id="records" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Enregistrements email</h1>
+      <p>Quatre enregistrements DNS décident si les emails de ton domaine sont jugés fiables. Sellbird les lit et t’indique quoi changer. Il ne les modifie jamais.</p>
+    </div>
+    <div class="page-actions"><button class="btn btn-secondary btn-sm" onclick="loadRecords(this)"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Vérifier à nouveau</button></div>
+  </div>
+  <div id="records-body"></div>
+</div>
+
+<!-- Opt-outs and bounces: who is never emailed -->
+<div id="neveremail" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Désinscriptions et adresses en erreur</h1>
+      <p>Toutes les personnes à qui Sellbird n’écrira plus jamais, et pourquoi. C’est la preuve à montrer si on te le demande.</p>
+    </div>
+    <div class="page-actions"><button class="btn btn-secondary btn-sm" onclick="downloadCsv('/api/export/suppressions.csv', 'sellbird-never-email.csv', this)"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Exporter</button></div>
+  </div>
+  <div id="neveremail-body"></div>
+</div>
+
+<!-- Limits and rules: what may go out, and what sends on its own -->
+<div id="limits" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Limites et règles</h1>
+      <p>Le bouton d’arrêt, chaque limite sur ce qui part, et chaque règle qui permet un envoi sans toi.</p>
+    </div>
+  </div>
+  <div id="limits-body"></div>
+</div>
+
+<!-- Your agent: access, what it may do, what it did -->
+<div id="agent" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Ton assistant</h1>
+      <p>Ton assistant de code travaille sur Sellbird pour toi avec sa propre clé. Voici ce qu’il peut faire, tout ce qu’il a fait, et l’interrupteur qui le coupe.</p>
+    </div>
+  </div>
+  <div id="agent-body"></div>
+</div>
+
+<!-- One person -->
+<div id="person" class="section">
+  <div id="person-body"></div>
+</div>
+
+<!-- Events: what other tools can listen to -->
+<div id="events" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Événements et webhooks</h1>
+      <p>Chaque réponse, nouvelle demande entrante, rendez-vous et changement d’étape peut être envoyé, avec signature, vers un outil de ton choix : Zapier, n8n, ton CRM, ton propre code.</p>
+    </div>
+    <div class="page-actions"><button class="btn btn-secondary btn-sm" id="events-test" onclick="testEvents(this)">Envoyer un événement de test</button></div>
+  </div>
+  <div id="events-body"></div>
+</div>
+
+<!-- Set up: everything built and connected -->
+<div id="setup" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Réglages</h1>
+      <p>Tout ce avec quoi Sellbird travaille et envoie. Modifie-le ici, ou demande à ton assistant de code.</p>
+    </div>
+  </div>
+  <div id="setup-body"></div>
+</div>
+
+<!-- Signals: the confirmation gate -->
+<!-- Your company: everything Sellbird writes from (sellbird.offer) -->
+<div id="company" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Ton entreprise</h1>
+      <p>Tout ce à partir de quoi Sellbird écrit : ce que tu vends, à qui tu le vends, l’offre qui termine chaque premier email, et qui l’envoie. Modifie tout ici, ou discses-en avec ton assistant de code.</p>
+    </div>
+  </div>
+  <div id="company-body" class="company-body"><p class="desc">Chargement...</p></div>
+</div>
+
+<div id="signals" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Indices</h1>
+      <p>Ton assistant propose des indices à partir de ce que tu vends. Tu confirmes ceux qui comptent. Rien n’est collecté avant.</p>
+    </div>
+    <div class="page-actions">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="copyPrompt(SIGNALS_PROMPT)">Demande à ton assistant de proposer des indices</button>
+    </div>
+  </div>
+  <div id="signals-summary"></div>
+  <div id="signals-groups"></div>
+
+  <div class="subhead">Constructeur de groupes</div>
+  <div class="card">
+    <p class="lede">Une liste de prospects est une recherche, pas un fichier. Choisis les indices qu’un bon prospect doit avoir, et ceux qui l’écartent, et vois combien d’entreprises correspondent à l’instant.</p>
+    <div id="cohort-builder"></div>
+    <div id="cohort-result"></div>
+  </div>
+</div>
+
+<!-- Discover: the only stage that spends money -->
+<div id="discover" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Recherche d’entreprises</h1>
+      <p>Trouve des entreprises qui correspondent à ton client idéal. Choisis une source, vois ce que ça coûtera, puis lance. Rien n’est appelé tant que tu n’appuies pas sur le bouton.</p>
+    </div>
+  </div>
+  <div id="discover-profile"></div>
+
+  <div class="subhead">Source</div>
+  <div class="card rec-card"><p class="rec-line"><b>Commence gratuitement.</b> OpenStreetMap ne demande aucun compte. Quand les résultats se font rares, voici ceux que nous recommandons :</p><div id="discover-recommended"></div></div>
+  <div id="discover-providers"></div>
+
+  <div class="subhead">Lance</div>
+  <div class="card">
+    <div class="form-row" style="margin-bottom:4px">
+      <div class="form-group">
+        <label class="form-label" for="disc-preset">Chercher</label>
+        <select class="form-input" id="disc-preset" title="Recherches de startups et de recrutement, faites par recherche web (TinyFish, Serper ou DataForSEO SERP). Startups YC et startups d’accélérateur : entreprises dont le propre site dit que Y Combinator ou un autre accélérateur (Techstars, Antler, Entrepreneur First et d’autres) les a soutenues ; active YC_BACKED ou ACCELERATOR pour les repérer. Récemment financées : entreprises qui annoncent elles-mêmes une levée de fonds dans les 18 derniers mois ; active FUNDING_ROUND pour noter le tour, le montant et la date. Qui recrutent pour tes profils : entreprises dont les pages carrières listent un des postes de tes hiring_signals (ou des titres de ton client idéal) ; active HIRING_ROLE et le profilage lit le site d’offres d’emploi vers lequel leur site renvoie.">
+          <option value="">Les secteurs de ton client idéal</option>
+          <option value="yc">Startups YC</option>
+          <option value="accelerator">Startups d’accélérateur</option>
+          <option value="funding">Récemment financées</option>
+          <option value="hiring">Entreprises qui recrutent pour tes profils</option>
+        </select>
+      </div>
+      <div class="form-group" style="flex:2">
+        <label class="form-label" for="disc-cities">Villes</label>
+        <input class="form-input" id="disc-cities" placeholder="Depuis ton client idéal, ou remplace : Denver, CO ; Boulder, CO">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="disc-limit">Résultats par recherche</label>
+        <input class="form-input" id="disc-limit" type="number" value="100" min="1" max="1000">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="disc-depth">Profondeur de recherche</label>
+        <input class="form-input" id="disc-depth" type="number" value="30" min="10" max="100" step="10">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="disc-cap">Plafond de dépense ($)</label>
+        <input class="form-input" id="disc-cap" type="number" value="1.00" min="0" step="0.25">
+      </div>
+    </div>
+    <div id="discover-estimate"></div>
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="estimateDiscovery()">Estimer le coût</button>
+      <button class="btn btn-primary" id="disc-run" onclick="runDiscovery()" disabled>
+        Estimer d’abord</button>
+      <button class="btn btn-danger" id="disc-stop" onclick="stopDiscovery()" style="display:none">
+        Arrêter</button>
+    </div>
+  </div>
+  <div id="discover-result"></div>
+</div>
+
+<!-- Companies -->
+<div id="companies" class="section">
+  <div class="section-head"><div><h1 tabindex="-1">Entreprises</h1><p>Les entreprises que Sellbird a étudiées, les mieux adaptées d’abord. Ouvre-en une pour voir ses contacts.</p></div>
+    <div><button class="btn btn-secondary btn-sm" onclick="downloadCsv('/api/export/companies.csv', 'company-register.csv', this)"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Exporter le registre</button></div></div>
+  <div id="companies-list"></div>
+</div>
+
+<!-- Contacts -->
+<div id="prospects" class="section">
+  <div class="section-head">
+    <div><h1 tabindex="-1">Contacts</h1><p>Toutes les personnes que Sellbird a trouvées, son degré de certitude sur leur adresse, et où en est chacune.</p></div>
+    <div class="page-actions">
+      <a class="lookfor" id="people-signals" href="#signals" onclick="goTab('signals');return false"><span>Recherche</span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></a>
+      <button class="btn btn-secondary btn-sm" onclick="downloadCsv('/api/export/prospects.csv', 'prospects.csv', this)"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Exporter les adresses valides</button>
+      <button class="btn btn-ghost btn-sm" onclick="downloadCsv('/api/export/prospects.csv?all=true', 'prospects-all.csv', this)">Tout exporter</button>
+    </div>
+  </div>
+  <div id="prospects-table"></div>
+</div>
+
+<!-- Campaigns -->
+<div id="campaigns" class="section">
+  <div class="section-head"><div><h1 tabindex="-1">Campagnes</h1><p>Les séquences d’emails que Sellbird a écrites, et où en est chacune.</p></div></div>
+  <div id="campaigns-list"></div>
+</div>
+
+<!-- Outbox: the decisions desk -->
+<div id="outbox" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Prospection</h1>
+      <p>Des emails qui t’attendent. Lis-en un, décide, passe au suivant.</p>
+    </div>
+    <div class="page-actions" id="outbox-actions"></div>
+  </div>
+  <div id="outbox-banner"></div>
+  <div id="outbox-desk"><section class="sec"><h2>Brouillons</h2><div class="w"><span class="skel"></span><span class="skel"></span><span class="skel"></span></div></section></div>
+  <div id="outbox-list"></div>
+  <div id="outbox-log"></div>
+</div>
+
+<!-- Conversations -->
+<div id="conversations" class="section">
+  <div class="section-head"><div><h1 tabindex="-1">Réponses</h1><p>Toutes les réponses à ta prospection, et comment Sellbird les a traitées. Les réponses rédigées t’attendent dans les brouillons.</p></div></div>
+  <div id="conversations-list"></div>
+</div>
+
+<!-- Inboxes -->
+<div id="inboxes" class="section">
+  <div class="section-head">
+    <div>
+      <h1 tabindex="-1">Boîtes mail</h1>
+      <p>Les adresses email depuis lesquelles Sellbird envoie. Chacune envoie un nombre limité d’emails de prospection par jour, donc plus de boîtes mail veut dire plus d’emails envoyés. Les réponses restent sur la boîte mail qui a lancé la conversation.</p>
+    </div>
+    <div class="page-actions" id="inboxes-actions"></div>
+  </div>
+  <div id="inboxes-list"></div>
+</div>
+
+<dialog id="inbox-dialog" class="modal" aria-labelledby="inbox-dialog-title"></dialog>
+
+<!-- Activity -->
+<div id="activity" class="section">
+  <div class="section-head"><div><h1 tabindex="-1">Activité</h1><p>Un journal continu de toutes les actions faites par les assistants de Sellbird.</p></div></div>
+  <div id="activity-list"></div>
+</div>
+
+<!-- Usage -->
+<div id="usage" class="section">
+  <div class="section-head"><div><h1 tabindex="-1">Usage de l’IA</h1><p>Utilisation des modèles sur ton abonnement (Claude ou Codex) : appels et jetons par fournisseur, assistant et tâche. Les abonnements ne sont pas facturés au jeton, donc il n’y a aucun coût en dollars ici.</p></div></div>
+  <div id="usage-quota" class="card" style="display:none"></div>
+  <div class="stats-grid" id="usage-stats"></div>
+  <div class="card" id="usage-daily" style="display:none"></div>
+  <div id="usage-tables"></div>
+</div>
+
+<!-- Settings -->
+<div id="settings" class="section">
+  <div class="section-head"><div><h1 tabindex="-1">Envoi et clés</h1><p>Les identifiants sont enregistrés en local dans <code>.env</code> et ne sont envoyés nulle part ailleurs que vers les services eux-mêmes.</p></div></div>
+
+  <div class="subhead">Envoi</div>
+  <div id="sending-mode-card"></div>
+
+  <div class="subhead">Fournisseur d’email <span class="hint">Actif : <b id="active-provider">…</b>. Mets <code>channels.email.provider</code> dans <code>sellbird.yaml</code> sur gmail, microsoft, smtp ou instantly</span></div>
+  <div class="card">
+    <div class="settings-row">
+      <div>
+        <h3>Gmail / Google Workspace <span class="tag accent">Recommandé</span> <span id="gmail-status" class="email-tag"></span></h3>
+        <p class="desc">Utilise une boîte mail sur un domaine secondaire dédié. Crée un client OAuth (type « Application de bureau ») dans Google Cloud Console → Gmail API, colle l’identifiant et le secret, enregistre, puis connecte-toi dans Réglages, Boîtes mail (ou lance <code>sellbird gmail auth</code>).</p>
+      </div>
+      <div class="fields">
+        <div class="form-group"><label class="form-label" for="gmail-id">ID client</label>
+          <input type="text" class="form-input" id="gmail-id" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></div>
+        <div class="form-group"><label class="form-label" for="gmail-secret">Secret client</label>
+          <div class="with-btn"><input type="password" class="form-input" id="gmail-secret" placeholder="Saisis le secret client" autocomplete="off">
+            <button class="btn btn-secondary" onclick="toggleVisibility('gmail-secret')">Afficher</button></div></div>
+        <button class="btn btn-primary btn-sm" onclick="saveGmail()">Enregistrer Gmail</button>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <div>
+        <h3>Boîte mail SMTP + IMAP</h3>
+        <p class="desc">N’importe quelle vraie boîte mail (AgentMail, Fastmail, un mot de passe d’application Workspace). IMAP reprend par défaut le serveur et l’identifiant SMTP si tu laisses vide.</p>
+      </div>
+      <div class="fields">
+        <div class="form-row">
+          <div class="form-group"><label class="form-label" for="smtp-host">Serveur SMTP</label>
+            <input type="text" class="form-input" id="smtp-host" placeholder="smtp.example.com" autocomplete="off"></div>
+          <div class="form-group" style="max-width:120px"><label class="form-label" for="smtp-port">Port</label>
+            <input type="text" class="form-input" id="smtp-port" placeholder="587" autocomplete="off"></div>
+        </div>
+        <div class="form-group"><label class="form-label" for="smtp-user">Identifiant</label>
+          <input type="text" class="form-input" id="smtp-user" placeholder="you@example.com" autocomplete="off"></div>
+        <div class="form-group"><label class="form-label" for="smtp-pass">Mot de passe</label>
+          <div class="with-btn"><input type="password" class="form-input" id="smtp-pass" placeholder="Saisis le mot de passe / mot de passe d’application" autocomplete="off">
+            <button class="btn btn-secondary" onclick="toggleVisibility('smtp-pass')">Afficher</button></div></div>
+        <details class="more-fields">
+          <summary>Lire les réponses depuis un autre serveur ou identifiant IMAP</summary>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label" for="imap-host">Serveur IMAP</label>
+              <input type="text" class="form-input" id="imap-host" placeholder="Identique au serveur SMTP" autocomplete="off"></div>
+            <div class="form-group" style="max-width:120px"><label class="form-label" for="imap-port">Port</label>
+              <input type="text" class="form-input" id="imap-port" placeholder="993" autocomplete="off"></div>
+          </div>
+          <div class="form-group"><label class="form-label" for="imap-user">Identifiant IMAP</label>
+            <input type="text" class="form-input" id="imap-user" placeholder="Identique à l’identifiant SMTP" autocomplete="off"></div>
+          <div class="form-group"><label class="form-label" for="imap-pass">Mot de passe IMAP</label>
+            <div class="with-btn"><input type="password" class="form-input" id="imap-pass" placeholder="Identique au mot de passe SMTP" autocomplete="off" oninput="if (this.value) document.getElementById('imap-same-pass').checked = false">
+              <button class="btn btn-secondary" onclick="toggleVisibility('imap-pass')">Afficher</button></div></div>
+          <label class="check-line"><input type="checkbox" id="imap-same-pass"> Utiliser le mot de passe SMTP pour IMAP</label>
+        </details>
+        <button class="btn btn-primary btn-sm" onclick="saveSmtp()">Enregistrer SMTP</button>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <div>
+        <h3>Microsoft 365 / Outlook <span id="m365-status" class="email-tag"></span></h3>
+        <p class="desc">Microsoft a désactivé la connexion par mot de passe pour IMAP, donc les boîtes Outlook se connectent avec OAuth. Dans <a href="https://entra.microsoft.com" target="_blank" rel="noopener noreferrer">Entra</a> → Inscriptions d’applications, enregistre une application pour ton organisation uniquement et ajoute l’URI de redirection <code>http://localhost:8766</code> en tant que « Client public/natif ». Colle les deux identifiants ici, enregistre, puis connecte-toi dans Réglages, Boîtes mail (ou lance <code>sellbird microsoft auth</code>). Aucun secret client n’est nécessaire.</p>
+      </div>
+      <div class="fields">
+        <div class="form-group"><label class="form-label" for="m365-client">ID de l’application (client)</label>
+          <input type="text" class="form-input" id="m365-client" placeholder="00000000-0000-0000-0000-000000000000" autocomplete="off"></div>
+        <div class="form-group"><label class="form-label" for="m365-tenant">ID de l’annuaire (locataire)</label>
+          <input type="text" class="form-input" id="m365-tenant" placeholder="00000000-0000-0000-0000-000000000000" autocomplete="off"></div>
+        <button class="btn btn-primary btn-sm" onclick="saveMicrosoft()">Enregistrer Microsoft 365</button>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <div>
+        <h3>Instantly <span class="tag">Ancien</span></h3>
+        <p class="desc">Récupère ta clé d’API dans <a href="https://app.instantly.ai/app/settings/integrations" target="_blank" rel="noopener">Instantly Settings → Integrations</a> (offre Growth ou supérieure pour l’API).</p>
+      </div>
+      <div class="fields">
+        <div class="form-group"><label class="form-label" for="instantly-key">Clé d’API</label>
+          <div class="with-btn"><input type="password" class="form-input" id="instantly-key" placeholder="Saisis ta clé API Instantly" autocomplete="off">
+            <button class="btn btn-secondary" onclick="toggleVisibility('instantly-key')">Afficher</button>
+            <button class="btn btn-secondary" onclick="testInstantly()">Tester</button></div>
+          <div id="instantly-test-result"></div></div>
+        <button class="btn btn-primary btn-sm" onclick="saveInstantly()">Enregistrer Instantly</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="subhead">Vérification des emails <span class="hint">Fortement recommandé</span></div>
+  <div class="card">
+    <div class="settings-row">
+      <div>
+        <h3>Vérificateurs</h3>
+        <p class="desc">Ajoutes-en au moins un pour que les adresses trouvées soient vérifiées. Sans cela, les adresses restent <span class="email-tag guess" style="margin:0">non vérifiées</span> et ne sont jamais utilisées pour un envoi.</p>
+        <div id="verify-recommended" class="rec"></div>
+      </div>
+      <div class="fields">
+        <div class="form-group"><label class="form-label" for="reoon-key">Clé d’API Reoon <span id="reoon-status" class="email-tag"></span></label>
+          <div class="with-btn"><input type="password" class="form-input" id="reoon-key" placeholder="600 gratuits/mois, reoon.com/email-verifier" autocomplete="off">
+            <button class="btn btn-secondary" onclick="toggleVisibility('reoon-key')">Afficher</button></div></div>
+        <div class="form-group"><label class="form-label" for="zerobounce-key">Clé d’API ZeroBounce <span id="zerobounce-status" class="email-tag"></span></label>
+          <input type="password" class="form-input" id="zerobounce-key" placeholder="100 gratuits/mois, idéal pour les catch-all M365/Workspace" autocomplete="off"></div>
+        <div class="form-group"><label class="form-label" for="hunter-key">Clé d’API Hunter <span id="hunter-status" class="email-tag"></span></label>
+          <input type="password" class="form-input" id="hunter-key" placeholder="50 gratuits/mois + recherche du format des adresses" autocomplete="off"></div>
+        <button class="btn btn-primary btn-sm" onclick="saveVerifiers()">Enregistrer les clés de vérification</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="subhead">Facultatif</div>
+  <div class="card">
+    <div class="settings-row">
+      <div>
+        <h3>LinkedIn</h3>
+        <p class="desc">Pour la prospection LinkedIn automatisée. Sellbird se connecte et cherche comme le ferait une personne.</p>
+      </div>
+      <div class="fields">
+        <div class="form-group">
+          <label class="form-label" for="linkedin-email">Email ou nom d’utilisateur</label>
+          <input type="text" class="form-input" id="linkedin-email" placeholder="your@email.com" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="linkedin-password">Mot de passe</label>
+          <input type="password" class="form-input" id="linkedin-password" placeholder="Saisis le mot de passe" autocomplete="new-password">
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveLinkedIn()">Enregistrer LinkedIn</button>
+      </div>
+    </div>
+    <div class="settings-row">
+      <div>
+        <h3>Cloudflare</h3>
+        <p class="desc">Exploration approfondie des sites avec rendu JavaScript pendant l’apprentissage du produit. Environ 5 $ par mois.</p>
+      </div>
+      <div class="fields">
+        <div class="form-group">
+          <label class="form-label" for="cf-account-id">ID du compte</label>
+          <input type="text" class="form-input" id="cf-account-id" placeholder="Ton ID de compte Cloudflare" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="cf-api-token">Clé d’API</label>
+          <input type="password" class="form-input" id="cf-api-token" placeholder="Ta clé d’accès API Cloudflare" autocomplete="off">
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveCloudflare()">Enregistrer Cloudflare</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Controls -->
+<div id="controls" class="section">
+  <div class="section-head"><div><h1 tabindex="-1">Moteur</h1><p>Démarre et arrête la boucle de fonctionnement de Sellbird, et regarde ce qu’il fait.</p></div></div>
+  <div class="control-panel">
+    <div class="card">
+      <h2>Assistant</h2>
+      <div class="status-big" id="control-status">
+        <div class="dot stopped" id="control-dot"></div>
+        <span class="label stopped" id="control-label">Arrêté</span>
+      </div>
+      <div class="status-meta" id="control-meta"></div>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="btn-start" onclick="startSellbird()">Démarrer Sellbird</button>
+        <button class="btn btn-danger" id="btn-stop" onclick="stopSellbird()" style="display:none">Arrêter Sellbird</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Journaux récents <button class="btn btn-ghost btn-sm" onclick="loadLogs()" style="margin-left:auto"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Actualiser</button></h2>
+      <div class="log-viewer" id="log-viewer">Pas encore de journaux. Démarre Sellbird pour voir l’activité.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Help -->
+<div id="help" class="section">
+  <div class="section-head"><div><h1 tabindex="-1">Aide</h1><p>Ce qu’est Sellbird, comment il fonctionne, et comment régler les problèmes courants.</p></div></div>
+
+  <div class="help-section">
+    <h2>Qu’est-ce que Sellbird ?</h2>
+    <p>Sellbird est une plateforme de prospection open source. Une fois réglé, Sellbird tourne tout seul : il trouve les personnes qui correspondent à ton client idéal, écrit des emails de prospection personnalisés, les envoie depuis ta messagerie, lit chaque réponse, gère les objections et cherche à obtenir un rendez-vous. Tu vérifies tout depuis ce tableau de bord.</p>
+    <p>Sellbird fonctionne avec ton abonnement Claude Max (ou, si tu le choisis, ton forfait ChatGPT via Codex), donc aucun coût d’IA en plus. Tout reste sur ton ordinateur, dans un seul dossier.</p>
+  </div>
+
+  <div class="help-section">
+    <h2>Nouveautés</h2>
+    <p>Les nouvelles versions, les fonctionnalités et la feuille de route sont publiées d’abord sur X : <a href="https://x.com/sellbirdagent" target="_blank" rel="noopener">suivre @sellbirdagent</a>. Les questions et les bugs vont sur <a href="https://github.com/ethanplusai/sellbird/issues" target="_blank" rel="noopener">GitHub issues</a>.</p>
+  </div>
+
+  <div class="help-section">
+    <h2>Pour commencer</h2>
+    <p>Il y a trois choses à faire :</p>
+    <pre>1. Ouvre Réglages, puis Envoi et clés, et connecte un fournisseur d’email (Gmail est recommandé) 2. Entraîne Sellbird sur ton produit (avec Claude ou en ligne de commande) 3. Ouvre Réglages, puis Moteur, et clique sur Démarrer</pre>
+    <p>Aujourd’hui te montre exactement ce qui est fait et ce qu’il reste à faire.</p>
+  </div>
+
+  <div class="help-section">
+    <h2>Où se trouve chaque chose</h2>
+    <p>Tout ce dont Sellbird a besoin est dans ce dossier de projet. Rien n’est stocké ailleurs.</p>
+    <div class="table-card">
+    <table class="file-table">
+      <tr><td>.env</td><td>Tes clés d’API et tes identifiants (jamais partagés ni publiés)</td></tr>
+      <tr><td>sellbird.yaml</td><td>Les infos sur ton produit, tes clients cibles et les réglages de comportement</td></tr>
+      <tr><td>skills/</td><td>Fichiers de connaissances commerciales. Modifie-les pour changer la façon dont Sellbird écrit et vend.</td></tr>
+      <tr><td>skills/product_knowledge.md</td><td>Tout ce que Sellbird sait sur ton produit (généré automatiquement à partir de l’entraînement)</td></tr>
+      <tr><td>prompts/</td><td>Modèles de consignes pour chaque assistant. Personnalisation avancée.</td></tr>
+      <tr><td>data/sellbird.db</td><td>Base de données avec tous les prospects, les campagnes et les conversations</td></tr>
+      <tr><td>data/sellbird.log</td><td>Fichier journal qui montre ce que fait Sellbird</td></tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="help-section">
+    <h2>Obtenir tes clés d’API</h2>
+
+    <details>
+      <summary>Clé d’API Instantly (ancienne)</summary>
+      <div class="faq-body">
+        <p>Instantly est l’ancienne option d’envoi ; Gmail ou SMTP est recommandé.</p>
+        <p>1. Inscris-toi sur <a href="https://instantly.ai" target="_blank" rel="noopener">instantly.ai</a> (il faut le forfait Growth pour accéder à l’API)</p>
+        <p>2. Ouvre les réglages (Settings), puis Integrations</p>
+        <p>3. Copie ta clé d’API</p>
+        <p>4. Colle-la dans Réglages, Envoi et clés</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Identifiants LinkedIn (facultatif)</summary>
+      <div class="faq-body">
+        <p>Si tu veux que Sellbird trouve des prospects sur LinkedIn, saisis ton email et ton mot de passe LinkedIn. Sellbird utilise un vrai navigateur pour chercher sur LinkedIn comme le ferait une personne, avec des pauses aléatoires et des limites de rythme pour éviter d’être repéré.</p>
+        <p>Si tu passes cette étape, Sellbird trouvera des prospects avec des recherches Google et en lisant les sites web des entreprises.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Cloudflare Browser Rendering (facultatif)</summary>
+      <div class="faq-body">
+        <p>Cela ne sert que pendant l’entraînement sur ton produit (quand Sellbird parcourt ton site pour le comprendre). Il permet de lire les sites qui utilisent beaucoup de JavaScript, qu’un simple robot de lecture ne peut pas lire.</p>
+        <p>1. Inscris-toi sur <a href="https://dash.cloudflare.com" target="_blank" rel="noopener">Cloudflare</a> (forfait Workers payant, environ 5 $ par mois)</p>
+        <p>2. Ouvre Workers &amp; Pages, puis Browser Rendering</p>
+        <p>3. Crée une clé d’accès API avec les droits Browser Rendering Edit</p>
+        <p>4. Saisis ton Account ID et ta clé d’accès API dans Réglages, Envoi et clés</p>
+        <p>Sans cela, Sellbird utilise un robot de lecture intégré qui marche bien pour la plupart des sites, mais qui ne gère pas le JavaScript.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="help-section">
+    <h2>Problèmes courants</h2>
+
+    <details>
+      <summary>« command not found: sellbird »</summary>
+      <div class="faq-body">Il faut d’abord activer l’environnement virtuel : <code>source .venv/bin/activate</code></div>
+    </details>
+
+    <details>
+      <summary>L’API Instantly renvoie 401</summary>
+      <div class="faq-body">Ta clé d’API est incorrecte, ou il te faut le forfait Growth (le forfait gratuit n’inclut pas l’accès à l’API). Vérifie la clé dans ton compte Instantly : Settings, puis Integrations.</div>
+    </details>
+
+    <details>
+      <summary>Le mode sans interface de Claude échoue</summary>
+      <div class="faq-body">Vérifie que tu as lancé <code>claude login</code> dans ton terminal et que tu as un abonnement Claude Max actif. Sellbird utilise ton abonnement existant, pas une clé d’API à part.</div>
+    </details>
+
+    <details>
+      <summary>Les appels à Codex échouent</summary>
+      <div class="faq-body">Avec <code>brain.provider: codex</code>, mets <code>brain.model</code> sur un identifiant de modèle disponible, dont Luna, Sol ou Terra (par exemple <code>gpt-6.1-sol</code>), ou laisse vide pour choisir un modèle de la liste. Sellbird fait tourner ces modèles sans outils ; <code>gpt-5.5</code> reste aussi pris en charge s’il figure dans le catalogue de ton compte. Lance <code>codex login</code> et choisis « Sign in with ChatGPT » (les connexions par clé d’API sont refusées). Sellbird ne renouvelle jamais ta connexion Codex : si le journal indique qu’elle a expiré ou qu’elle doit être renouvelée, utilise Codex une fois ou lance <code>codex login</code>. Sellbird demande Codex CLI 0.159.3 sur macOS ou Linux (Codex n’est pas pris en charge sur Windows ; utilise Claude à la place) et refuse les autres versions. Tant que Codex est inutilisable, Sellbird se met en pause (Aujourd’hui affiche « Codex est en pause » et pourquoi), ne touche ni aux réponses ni aux emails en attente, et reprend dès que c’est réglé ; <code>sellbird status --check</code> vérifie à la demande. Si le journal indique que l’isolation n’a pas pu être vérifiée, une couche de configuration de Codex remet de force un outil, un hook, un serveur MCP ou un point d’accès personnalisé. Sellbird refuse d’envoyer des consignes tant qu’elle n’est pas retirée. Sellbird ne bascule jamais sur Claude de lui-même.</div>
+    </details>
+
+    <details>
+      <summary>Sellbird ne trouve pas de prospects</summary>
+      <div class="faq-body">Vérifie que ton profil client idéal dans sellbird.yaml contient des postes, des secteurs et une zone géographique réalistes. Si LinkedIn est configuré, vérifie que les identifiants sont corrects. Regarde Réglages, Activité pour voir ce que Sellbird a essayé de faire.</div>
+    </details>
+  </div>
+</div>
+
+</div>
+</main>
+
+<nav class="navlist" aria-label="Sellbird">
+  <button type="button" aria-label="Aujourd’hui" class="navitem on" data-place="today" onclick="goTab('today')" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg><span class="lbl" aria-hidden="true">Aujourd’hui</span><span class="nav-count" id="nav-today"></span></button>
+  <button type="button" class="navitem" data-place="outbound" onclick="goTab('outbound')" aria-label="Prospection"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></svg><span class="lbl" aria-hidden="true">Prospection</span><span class="nav-count" id="nav-outbound"></span></button>
+  <button type="button" class="navitem" data-place="inbound" onclick="goTab('inbound')" aria-label="Demandes entrantes"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 13l2.5-7h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 13h4.5l1 2h5l1-2H20"/></svg><span class="lbl" aria-hidden="true">Demandes entrantes</span><span class="nav-count" id="nav-inbound"></span></button>
+  <button type="button" aria-label="Contacts" class="navitem" data-place="people" onclick="goTab('people')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg><span class="lbl" aria-hidden="true">Contacts</span></button>
+  <button type="button" aria-label="Calendrier" class="navitem" data-place="calendar" onclick="goTab('calendar')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 10h16M8 3.5v4M16 3.5v4"/></svg><span class="lbl" aria-hidden="true">Calendrier</span></button>
+  <button type="button" aria-label="Chiffres" class="navitem" data-place="numbers" onclick="goTab('numbers')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="lbl" aria-hidden="true">Chiffres</span></button>
+  <button type="button" aria-label="Réglages" class="navitem" data-place="setup" onclick="goTab('setup')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 4h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM14 4h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM5 13h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1zM14 13h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z"/></svg><span class="lbl" aria-hidden="true">Réglages</span><span class="nav-count" id="nav-setup"></span></button>
+</nav>
+
+</div>
+</div>
+
+<script src="/static/app.fr.js"></script>
+</body>
+</html>
