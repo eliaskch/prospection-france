@@ -30,6 +30,7 @@ async function ask_(path, body) {
     r = await authFetch('/api/dbv' + path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
   } catch { throw new Error('Connexion perdue. Vérifie ta connexion internet.'); }
   if (r.status === 401 && window.DBV_ONLINE) { location.replace(window.DBV_RETOUR ? '/login?from=/crm' : '/connexion'); throw new Error('Connecte-toi à nouveau.'); }
+  if (HOTE && r.status === 403) throw new Error('Accès refusé.');
   if (r.status === 401 || r.status === 403) { $('#lock').hidden = false; $('#shell').hidden = true; throw new Error('Accès protégé.'); }
   const d = await r.json().catch(() => null);
   if (!r.ok || d === null) throw new Error((d && d.error) || "Une erreur est survenue, rien n'a été changé.");
@@ -58,7 +59,12 @@ const emailTag = p => !p.email ? '' : p.email_status === 'verified' ? tag('Véri
 const scoreTag = s => tag(`${s.total}/100 · ${s.label}`, s.total >= 80 ? 'ok' : '');
 
 // ── Navigation ──
+// Dans l'administration d'EK Development, le CRM n'est pas une page à part : l'hôte (window.DBV_HOTE) fournit le menu, et dit
+// si l'écran du CRM est affiché. Ailleurs, la recherche, « Créer », le micro et les fiches marchent quand même.
+const HOTE = window.DBV_HOTE || null;
+const ici = () => !HOTE || HOTE.ici();
 function shell(page) {
+  if (HOTE) return;   // le menu est celui de l'administration
   const parent = page === 'projet' ? 'projets' : Object.keys(SUB).find(k => SUB[k].some(x => x[0] === page)) || page;
   const a = now => ([k, label]) => `<a href="#${k}"${k === now ? ' aria-current="page"' : ''}>${label}</a>`;
   $('#nav').innerHTML = (window.DBV_RETOUR ? `<a href="${window.DBV_RETOUR}">← Espace EK</a>` : '') + NAV.map(a(parent)).join('');
@@ -69,13 +75,18 @@ function shell(page) {
 }
 const PAGES = {aujourdhui: today, prospects, opportunites, performances, modeles, reglages, evenements, partenaires, recherche};
 async function route() {
+  if (!ici()) {
+    if (PAGES[location.hash.slice(1).split('/')[0]]) return HOTE.aller(location.hash);
+    M = M || await api('/meta').catch(() => null);
+    return;
+  }
   const mine = ++visit;
   const [name, arg] = location.hash.slice(1).split('/'), page = PAGES[name] ? name : 'accueil', box = $('#main').dataset;
   const moved = box.page !== page || box.arg !== (arg || '');
   box.page = page; box.arg = arg || '';
   shell(page);
   const title = [...NAV2, ...Object.values(SUB).flat(), ...NAV].find(n => n[0] === page);
-  document.title = (page === 'accueil' || !title ? '' : title[1] + ' · ') + 'EK Development CRM';
+  document.title = (page === 'accueil' || !title ? '' : title[1] + ' · ') + (HOTE ? 'EK Development' : 'EK Development CRM');
   if (moved) { $('#main').innerHTML = '<p class="muted">Chargement…</p>'; window.scrollTo(0, 0); }
   try { M = await api('/meta'); await PAGES[page](box.arg); }
   catch (e) { if (e.stale || mine !== visit) return; $('#main').innerHTML = `<div class="card empty"><h2>Impossible d'afficher cette page</h2><p>${esc(e.message)}</p>${btn('Réessayer', 'reload')}</div>`; }
@@ -174,7 +185,7 @@ async function advance(text, undo) {   // l'action est finie : la suivante s'aff
   await refresh();
   if ($('#main').dataset.page === 'aujourdhui') window.scrollTo(0, 0);
 }
-async function refresh() { const b = $('#main').dataset; await PAGES[b.page](b.arg); }
+async function refresh() { if (!ici()) return HOTE.change(); const b = $('#main').dataset; await PAGES[b.page](b.arg); }
 
 // ── Prospects ──
 const catOptions = p => '<option value="">Choisir…</option>' + Object.entries(M.categories).map(([k, v]) => `<option value="${k}">${esc(v)}${k === p.suggested ? ' (suggéré)' : ''}</option>`).join('');
@@ -458,4 +469,4 @@ document.addEventListener('submit', e => {
 document.addEventListener('input', e => { if (e.target.form && e.target.form.id === 'filters') { filter[e.target.name] = e.target.value; peopleRows(); } });
 document.addEventListener('change', e => { const found = e.target.dataset.found; if (found && e.target.value) safely(async () => { await api('/companies/' + encodeURIComponent(found), {category: e.target.value}); toast('Ajoutée à tes prospects.'); await refresh(); }); const id = e.target.dataset.cat; if (id) safely(async () => { await api(P(id), {category: e.target.value}); toast('Catégorie enregistrée.'); PEOPLE = await api('/people'); peopleRows(); }); });
 window.addEventListener('hashchange', route);
-$('#lock-form').addEventListener('submit', e => { e.preventDefault(); if (setAuthToken($('#lock-key').value.trim())) { $('#lock').hidden = true; $('#shell').hidden = false; route(); } else toast("Cette clé n'est pas valide."); });
+if (!HOTE) $('#lock-form').addEventListener('submit', e => { e.preventDefault(); if (setAuthToken($('#lock-key').value.trim())) { $('#lock').hidden = true; $('#shell').hidden = false; route(); } else toast("Cette clé n'est pas valide."); });

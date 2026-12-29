@@ -32,6 +32,7 @@ function drawBoard() {
   const b = B, date = new Date(b.day + 'T12:00').toLocaleDateString('fr-FR', {weekday: 'long', day: 'numeric', month: 'long'});
   // Les dates de projet et les tâches ont leur propre bloc, au-dessus.
   const line = b.line.filter(x => x.type !== 'date' && x.type !== 'todo');
+  const espaces = HOTE?.enCours?.() ?? [];   // ceux de l'app web, que le CRM ne connaît pas
   const todos = allTodos ? b.todos : b.todos.slice(0, SHOWN), more = b.todos.length - SHOWN;
   const bar = (label, n, goal) => `<div><div class="row between"><small>${label}</small><small><b>${n} sur ${goal}</b></small></div><progress max="${goal || 1}" value="${Math.min(n, goal || 1)}" aria-label="${label}"></progress></div>`;
   $('#main').innerHTML = head(`Tableau de bord <span class="splash">${esc(b.splash)}</span>`, date[0].toUpperCase() + date.slice(1)) +
@@ -39,7 +40,7 @@ function drawBoard() {
     (b.reviews ? `<div class="note info row between"><span>${plural(b.reviews, "demande d'avis prête", "demandes d'avis prêtes")} à envoyer.</span><a class="btn main" href="#avis">Voir</a></div>` : '') +
     `<div class="two even">` +
     block('À faire', 'Tes tâches, la plus urgente en premier', ['Toutes les tâches', 'taches'], `<form class="add" data-form="todo-quick"><input name="title" aria-label="Nouvelle chose à faire" placeholder="Ajouter une chose à faire" maxlength="300" required><input name="due_on" type="date" aria-label="Pour le"><button class="btn main">Ajouter</button></form>${b.todos.length ? `<div class="lines">${todos.map(todoLine).join('')}</div>${more > 0 ? `<button type="button" class="link" data-act="todos-more">${allTodos ? 'Voir moins' : `Voir ${more === 1 ? 'la tâche suivante' : `les ${more} suivantes`}`}</button>` : ''}` : '<p class="muted">Rien à faire pour le moment.</p>'}`) +
-    block('Projets en cours', 'Avec la prochaine date à tenir', ['Tous les projets', 'projets'], b.projects.length ? `<div class="lines">${b.projects.slice(0, 8).map(projectLine).join('')}</div>${b.projects.length > 8 ? `<a href="#projets">Et ${plural(b.projects.length - 8, 'autre projet', 'autres projets')}</a>` : ''}` : `<p class="muted">Aucun projet en cours.</p><div>${btn('Nouveau projet', 'project-new')}</div>`) +
+    block('Projets en cours', 'Avec la prochaine date à tenir', ['Tous les projets', 'projets'], b.projects.length || espaces.length ? `<div class="lines">${b.projects.slice(0, 8).map(projectLine).join('')}${espaces.slice(0, 8).map(p => `<div class="line"><div class="grow"><a class="link" href="${esc(p.href)}" data-hote>${esc(p.titre)}</a><small>${esc(p.sous)}</small></div><div class="next"><small>Espace client</small></div></div>`).join('')}</div>${b.projects.length > 8 ? `<a href="#projets">Et ${plural(b.projects.length - 8, 'autre projet', 'autres projets')}</a>` : ''}` : `<p class="muted">Aucun projet en cours.</p><div>${btn('Nouveau projet', 'project-new')}</div>`) +
     `</div>` +
     block('Argent', 'Montants hors taxes', null, `<div class="kpis money">${kpi('Vendu ce mois', eur(b.signed_month), `Objectif : ${eur(b.monthly_target)}`, '#opportunites')}${kpi('Vendu cette année', eur(b.signed_year), `Objectif : ${eur(b.annual_target)}`, '#opportunites')}${kpi('Reçu ce mois', eur(b.collected_month), `${eur(b.collected_year)} cette année`, '#projets')}${kpi('Marge des projets', eur(b.margin_planned), b.margin_real_count ? `Réelle : ${eur(b.margin_real)} sur ${b.margin_real_count}/${b.margin_count}` : 'Ventes moins coûts prévus', '#projets')}</div>
     ${b.undated ? `<p class="note">${eur(b.undated)} encaissés n'ont pas de date : convertis ces affaires en projets pour les voir dans « Reçu ».</p>` : ''}`, 'gap') +
@@ -75,7 +76,7 @@ async function projet(id) {
   const tick = (list, x) => `<button type="button" class="tick" data-act="list-act" data-list="${list}" data-do="toggle" data-id="${esc(x.id)}" aria-pressed="${!!x.done}" aria-label="Cocher : ${esc(x.text)}">${x.done ? '✓' : ''}</button>`;
   const remove = (list, x) => `<button type="button" class="link" data-act="list-act" data-list="${list}" data-do="remove" data-id="${esc(x.id)}"><small>Retirer</small></button>`;
   const lister = (list, title, place, fields) => `<section class="card stack"><h2>${title}</h2>${p.lists[list].length ? `<div class="lines">${p.lists[list].map(x => `<div class="line">${list === 'liens' || list === 'equipe' ? '' : tick(list, x)}<div class="grow">${list === 'liens' ? link(x.url, x.text) : esc(x.text)}${x.role ? `<small>${esc(x.role)}</small>` : ''}</div>${remove(list, x)}</div>`).join('')}</div>` : ''}<form class="add" data-form="list-add" data-list="${list}"><input name="text" aria-label="${place}" placeholder="${place}" ${list === 'liens' ? '' : 'required'}>${fields || ''}<button class="btn">Ajouter</button></form></section>`;
-  $('#main').innerHTML = `<p style="margin-bottom:8px"><a href="#projets">← Tous les projets</a></p>` + head(esc(p.name), esc([p.ref, p.company, p.contact, p.service].filter(Boolean).join(' · ')), `<select aria-label="Étape du projet" data-project-status="${esc(p.id)}" style="width:auto">${M.project_statuses.map(([k, l]) => `<option value="${esc(k)}"${k === p.status ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` + btn('Modifier', 'project-edit')) +
+  $('#main').innerHTML = `<p style="margin-bottom:8px"><a href="#projets">← Tous les projets</a></p>` + head(esc(p.name), esc([p.ref, p.company, p.contact, p.service].filter(Boolean).join(' · ')), `<select aria-label="Étape du projet" data-project-status="${esc(p.id)}" style="width:auto">${M.project_statuses.map(([k, l]) => `<option value="${esc(k)}"${k === p.status ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>` + (HOTE ? HOTE.projet(p.id).map(x => `<a class="btn" href="${esc(x.href)}" data-hote>${esc(x.titre)}</a>`).join('') : '') + btn('Modifier', 'project-edit')) +
     (p.status === 'annule' ? '<p class="note" style="margin-bottom:14px">Projet annulé : son montant ne compte plus dans le chiffre d\'affaires signé.</p>' : '') + (m.planned.level === 'alerte' || m.real && m.real.level === 'alerte' ? `<p class="note" style="margin-bottom:14px">Marge économique sous ${M.config.margin_alert} % : revois le prix ou les coûts.</p>` : '') + (over ? '<p class="note" style="margin-bottom:14px">Projet livré sans coûts réels : renseigne-les pour connaître ta vraie marge.</p>' : '') +
     `<div class="two"><div class="stack">
     <section class="card stack"><div class="row between"><h2>Dates</h2>${btn('Ajouter une date', 'date-new')}</div>${p.dates.length ? `<div class="lines">${p.dates.map(d => `<div class="line${!d.done && d.on_day < M.today ? ' late' : ''}"><button type="button" class="tick" data-act="date-act" data-do="toggle" data-id="${esc(d.id)}" aria-pressed="${!!d.done}" aria-label="Terminé">${d.done ? '✓' : ''}</button><div class="grow"><button type="button" class="link" data-act="date-edit" data-id="${esc(d.id)}">${esc(d.label || M.date_kinds[d.kind])}</button><small>${esc(day(d.on_day))}${d.at_time ? ' à ' + esc(d.at_time) : ''}${d.label ? ' · ' + esc(M.date_kinds[d.kind]) : ''}</small></div>${!d.done && d.on_day < M.today ? tag('En retard', 'bad') : ''}</div>`).join('')}</div>` : '<p class="muted">Ajoute la maquette, les validations et la mise en ligne.</p>'}${p.location ? `<p><b>Adresse du site :</b> ${esc(p.location)}</p>` : ''}</section>
@@ -164,6 +165,7 @@ const projAct = async (action, body, text) => { await api(PR(PROJ.id) + '/' + ac
 Object.assign(PAGES, {accueil, projets, projet, taches, reglages: reglagesPlus});
 Object.assign(ACTS, {
   'todos-more': () => { allTodos = !allTodos; drawBoard(); },
+  aller: d => { $('#find').value = ''; HOTE.aller(d.id); },
   go, convert: d => convert(d.id),
   'project-view': d => { projView = d.id; drawProjects(); },
   'project-new': () => dlg(`<form data-form="project">${closeRow('Nouveau projet')}<p class="muted">Pour une affaire déjà suivie dans Opportunités, passe-la en « Signé » et convertis-la : tu n'auras rien à ressaisir.</p><div class="grid2">${input('Nom du projet *', 'name', '', 'text', 'required')}${input('Client *', 'company', '', 'text', 'required')}${euros('Prix vendu HT €', 'signed', '')}${services('')}${input('Mise en ligne prévue', 'shoot_on', '', 'date')}${input('Adresse du site', 'location', '')}</div><details><summary>Plus d'options</summary><div class="grid2">${input('Interlocuteur', 'contact', '')}${euros('Acompte demandé HT €', 'deposit', '')}${input('Acompte attendu le', 'deposit_on', '', 'date')}${area('Brief', 'brief', '')}</div></details><div><button class="btn main">Créer le projet</button></div></form>`),
@@ -222,9 +224,9 @@ $('#find').addEventListener('input', () => {
   const q = $('#find').value.trim(), turn = ++findTurn;
   if (q.length < 2) return closeFind();
   findTimer = setTimeout(() => safely(async () => {
-    const list = await api('/search', {q});
+    const list = await api('/search', {q}), autres = HOTE ? HOTE.chercher(q) : [];
     if (turn !== findTurn) return;   // une frappe plus récente a pris la suite
-    $('#found').innerHTML = list.map(x => `<button type="button" data-act="go" data-type="${x.type}" data-id="${esc(x.id)}">${esc(x.title)}<small>${FOUND_AS[x.type]}${x.sub ? ' · ' + esc(x.sub) : ''}</small></button>`).join('') || '<p class="muted">Aucun résultat.</p>';
+    $('#found').innerHTML = autres.map(x => `<button type="button" data-act="aller" data-id="${esc(x.href)}">${esc(x.titre)}<small>${esc(x.sous)}</small></button>`).join('') + (list.map(x => `<button type="button" data-act="go" data-type="${x.type}" data-id="${esc(x.id)}">${esc(x.title)}<small>${FOUND_AS[x.type]}${x.sub ? ' · ' + esc(x.sub) : ''}</small></button>`).join('') || (autres.length ? '' : '<p class="muted">Aucun résultat.</p>'));
     $('#found').hidden = false;
   }), 220);
 });
@@ -239,7 +241,7 @@ let mark = null, pulsing = false;
 const typing = () => $('#dlg').open || editing || ($('#main').contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))
   || [...document.querySelectorAll('#main input, #main textarea')].some(i => i.type === 'checkbox' ? i.checked !== i.defaultChecked : i.value !== i.defaultValue);
 async function pulse() {
-  if (pulsing || document.hidden || $('#shell').hidden) return;
+  if (pulsing || document.hidden || !HOTE && $('#shell').hidden) return;
   pulsing = true;
   try {
     const now = (await api('/pulse')).mark;

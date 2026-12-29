@@ -141,3 +141,143 @@ def test_les_jetons_ne_sont_crees_qu_une_fois(tmp_path, monkeypatch):
     first = (tmp_path / "data" / "pont.json").read_text()
     assert (tmp_path / "data" / "pont.json").stat().st_mode & 0o777 == 0o600
     assert pont.main(["init", "10.0.0.1", "10.0.0.2"]) == 1 and (tmp_path / "data" / "pont.json").read_text() == first
+
+
+def test_une_action_rapide_attend_sa_reponse(app, server, monkeypatch):
+    import asyncio
+    monkeypatch.setattr(pont, "ANSWER_SECONDS", 0.5)
+    server.answers = {"/api/dbv/todos": {"items": [{"id": "t1", "title": "Relancer", "due_on": "2027-01-04", "source": "task", "secret": 1}, {"id": "t2", "due_on": ""}]},
+                      "/api/dbv/meetings": []}
+    built = app()
+
+    async def scene():
+        def who(ip, headers):
+            return httpx.AsyncClient(transport=httpx.ASGITransport(built, client=(ip, 1)), base_url="http://pont", headers=headers)
+        async with who("10.0.0.1", P) as portal, who("10.0.0.2", J) as helper:
+            assert (await portal.post("/portail/agir", json={"type": "commande", "data": {}})).status_code == 409
+            call = asyncio.create_task(helper.post("/jarvis/liaison", json={"state": {"jour": {"agenda": [1]}, "intrus": 1}, "wait": 5}))
+            await asyncio.sleep(0.05)
+            ask = asyncio.create_task(portal.post("/portail/agir", json={"type": "agenda", "data": {"op": "creer"}}))
+            [order] = (await asyncio.wait_for(call, 2)).json()["orders"]      # la demande arrive sans attendre la fin du délai
+            assert (order["type"], order["data"]) == ("agenda", {"op": "creer"})
+            await helper.post("/jarvis/liaison", json={"state": {"atelier": {"messages": []}}, "answers": [{"id": order["id"], "ok": True, "text": "Ajouté."}]})
+            assert (await ask).json() == {"text": "Ajouté."}
+            day = (await portal.get("/portail/journee")).json()
+            assert day["jour"] == {"agenda": [1]} and [t["id"] for t in day["crm"]["todos"]] == ["t1"] and "secret" not in day["crm"]["todos"][0]
+            assert (await portal.get("/portail/automatisations")).json()["atelier"] == {"messages": []}
+            lost = await portal.post("/portail/agir", json={"type": "relire", "data": {}})
+            assert lost.status_code == 409 and "Rien n'a été changé" in lost.json()["error"]
+            assert (await helper.post("/jarvis/liaison", json={})).json()["orders"] == []      # abandonnée : elle ne partira pas plus tard
+            assert (await helper.post("/portail/agir", json={"type": "relire", "data": {}})).status_code == 401
+    asyncio.run(scene())
+
+
+def test_le_style_du_crm_reste_chez_lui(portal):
+    css = portal.get("/crm/static/dbv/app.css").text
+    head, inside = css.split("\n.crm {\n", 1)
+    assert "@font-face" in head and "@keyframes mic" in head and "@keyframes" not in inside and "@font-face" not in inside
+    assert ":root" not in css and "body {" not in css and inside.count("{") == inside.count("}") - 1
+
+
+S = {"authorization": "Bearer pc-secret"}
+
+
+@pytest.fixture
+def live(tmp_path, server):
+    """Un vrai serveur : un tube est un flux, ce que le client de test ne sait pas montrer."""
+    import socket
+    import threading
+    import time
+
+    import uvicorn
+    (tmp_path / "pont.json").write_text(json.dumps({n: {"jeton": n + "-secret", "adresses": ["127.0.0.1"]} for n in ("portail", "jarvis", "pc")} | {"station": {"jeton": "pc-secret", "adresses": ["127.0.0.1"]}}))
+    (tmp_path / "dashboard-token").write_text(SECRET)
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    srv = uvicorn.Server(uvicorn.Config(pont.build(tmp_path, httpx.MockTransport(server)), port=port, log_level="error"))
+    t = threading.Thread(target=srv.run, daemon=True)
+    t.start()
+    while not srv.started:
+        time.sleep(0.02)
+    with httpx.Client(base_url=f"http://127.0.0.1:{port}", timeout=20, trust_env=False) as c:
+        yield c
+    srv.should_exit = True
+    t.join(5)
+
+
+def frames(stream):
+    rest = b""
+    for piece in stream:
+        rest += piece
+        while len(rest) >= 4 and len(rest) >= 4 + (n := int.from_bytes(rest[1:4], "big")):
+            yield rest[0], rest[4:4 + n]
+            rest = rest[4 + n:]
+
+
+def test_le_pc_repond_aux_demandes_du_portail(live):
+    import threading
+    assert live.post("/portail/pc", json={"type": "etat", "data": {}}, headers=P).json()["dort"] is True   # il n'a jamais appelé
+    assert live.post("/station/liaison", json={}, headers=P).status_code == 401
+    assert live.post("/portail/pc", json={"type": "etat", "data": {}}, headers=S).status_code == 401
+    assert live.post("/station/liaison", json={}, headers=S).json() == {"orders": []}
+    assert live.post("/portail/pc", json={"type": "effacer", "data": {}}, headers=P).status_code == 409
+
+    def machine():
+        o = live.post("/station/liaison", json={"wait": True}, headers=S).json()["orders"][0]
+        live.post("/station/liaison", json={"answers": [{"id": o["id"], "ok": True, "text": json.dumps({"vu": o["data"], "long": "x" * 50000})}]}, headers=S)
+    t = threading.Thread(target=machine)
+    t.start()
+    r = live.post("/portail/pc", json={"type": "etat", "data": {"projet": "a"}}, headers=P).json()
+    t.join(5)
+    assert r["vu"] == {"projet": "a"} and len(r["long"]) == 50000
+
+
+def test_un_tube_porte_les_deux_sens(live):
+    import threading
+    live.post("/station/liaison", json={}, headers=S)
+    heard, gone = [], threading.Event()
+
+    def machine():
+        o = live.post("/station/liaison", json={"wait": True}, headers=S).json()["orders"][0]
+        assert o["type"] == "tube" and o["data"]["genre"] == "terminal"
+        name, typed = o["data"]["tube"], threading.Event()
+
+        def up():
+            with live.stream("GET", "/station/tube/" + name, headers=S) as r:
+                for kind, data in frames(r.iter_raw()):
+                    if kind == 1:
+                        heard.append(data)
+                        typed.set()
+            gone.set()
+        threading.Thread(target=up, daemon=True).start()
+        live.post("/station/liaison", json={"answers": [{"id": o["id"], "ok": True, "text": ""}]}, headers=S)
+
+        def down():
+            yield b"bonjour"
+            typed.wait(5)
+            yield b"recu " + heard[0]
+        live.post("/station/tube/" + name, content=down(), headers=S)
+    threading.Thread(target=machine, daemon=True).start()
+    with live.stream("POST", "/portail/tube", json={"genre": "terminal", "cols": 80, "rows": 24}, headers=P) as r:
+        assert r.status_code == 200
+        got = frames(r.iter_raw())
+        assert next(got) == (1, b"bonjour")
+        assert live.post("/portail/tube/" + r.headers["x-tube"], content=b"ls\r", headers=P).status_code == 200
+        assert next(got) == (1, b"recu ls\r")
+        assert list(got) == []
+    assert gone.wait(5) and heard == [b"ls\r"]
+    assert live.post("/portail/tube/" + r.headers["x-tube"], content=b"x", headers=P).status_code == 409
+    assert live.post("/portail/tube", json={"genre": "autre"}, headers=P).status_code == 409
+
+
+def test_un_tube_refuse_dit_pourquoi(live):
+    import threading
+    live.post("/station/liaison", json={}, headers=S)
+
+    def machine():
+        o = live.post("/station/liaison", json={"wait": True}, headers=S).json()["orders"][0]
+        live.post("/station/liaison", json={"answers": [{"id": o["id"], "ok": False, "text": "Le bureau ne démarre pas."}]}, headers=S)
+    threading.Thread(target=machine, daemon=True).start()
+    with live.stream("POST", "/portail/tube", json={"genre": "bureau"}, headers=P) as r:
+        assert list(frames(r.iter_raw())) == [(2, "Le bureau ne démarre pas.".encode())]
