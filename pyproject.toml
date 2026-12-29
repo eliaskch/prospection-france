@@ -52,7 +52,7 @@ sellbird = "sellbird.cli:main"
 harvey = "harvey.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["sellbird*", "harvey*"]
+include = ["sellbird*", "harvey*", "dbvision*"]
 
 # The editable defaults an installed app seeds its home folder from
 # (sellbird/home.py). They land in <prefix>/share/sellbird.
@@ -62,4 +62,4 @@ data-files = {"share/sellbird" = ["sellbird.yaml", ".env.example"], "share/sellb
 # The dashboard's HTML/CSS/JS are real files served from disk, and its fonts
 # are vendored so a local tool renders correctly with the network off.
 [tool.setuptools.package-data]
-sellbird = ["web/*", "web/fonts/*"]
+sellbird = ["web/*", "web/fonts/*", "web/dbv/*"]

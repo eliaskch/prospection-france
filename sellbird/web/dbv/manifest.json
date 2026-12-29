@@ -1,0 +1,2 @@
+{"name": "EK Development CRM", "short_name": "EK CRM", "lang": "fr", "id": "/", "start_url": "/", "scope": "/", "display": "standalone",
+ "background_color": "#F1F1EE", "theme_color": "#1E2AF0", "icons": [{"src": "/static/dbv/icon.png", "sizes": "512x512", "type": "image/png"}]}

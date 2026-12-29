@@ -5,8 +5,13 @@ changed by EK Development in December 2026: French interface, French trades and
 OpenStreetMap search, website quality checks, HTML signatures, French email rules,
 Google Antigravity as an engine.
 It is not made, supported or endorsed by Sellbird. It is distributed under the
-same licence (AGPL-3.0-only). The EK Development name and logo
-(sellbird/web/brand-*) are not covered by that licence. The original notices follow, unchanged.
+same licence (AGPL-3.0-only).
+
+The CRM (the dbvision/ extension and its interface in sellbird/web/dbv/) was written by DB Vision
+in December 2026, from this version. EK Development then adapted it to website creation, with
+its own texts, colours and sending through Sellbird's Outbox.
+The EK Development name and logo (sellbird/web/brand-*, sellbird/web/dbv/logo-ek*.svg and icon.*)
+are not covered by that licence. The original notices follow, unchanged.
 
 --------------------------------------------------------------------------------
 

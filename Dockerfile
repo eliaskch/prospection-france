@@ -8,7 +8,7 @@ ENV PYTHONUNBUFFERED=1 \
 
 # System deps (curl needed for the Claude CLI installer)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl ca-certificates \
+    curl ca-certificates libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -31,6 +31,8 @@ RUN test "$SELLBIRD_UID" -gt 0 && test "$SELLBIRD_GID" -gt 0 \
 
 # Copy project (config/prompts are typically bind-mounted over these at runtime)
 COPY --chown=sellbird:sellbird sellbird/ sellbird/
+COPY --chown=sellbird:sellbird dbvision/ dbvision/
+COPY --chown=sellbird:sellbird dbvision-1.0.dist-info/ dbvision-1.0.dist-info/
 COPY --chown=sellbird:sellbird prompts/ prompts/
 COPY --chown=sellbird:sellbird skills/ skills/
 COPY --chown=sellbird:sellbird sellbird.yaml .

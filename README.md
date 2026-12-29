@@ -13,6 +13,16 @@ Un outil de prospection par email pour les indépendants et les petites entrepri
 
 L'interface est entièrement en français.
 
+## Le CRM
+
+Avec la variable d'environnement `DBVISION=1`, le tableau de bord devient un vrai CRM pour créateur de sites web : emails et appels du jour, prospects, congrès à suivre, opportunités, projets, paiements, tâches, partenaires, demandes d'avis et assistant vocal. L'écran complet de Sellbird reste accessible dans les réglages.
+
+- **Un seul expéditeur** : un email validé entre dans la file d'envoi, et part au rythme de ta boîte.
+- **Recherche automatique** : Antigravity cherche, le logiciel vérifie sur les sites officiels. Éteinte par défaut.
+- **Chaque nuit** : `scripts/nuit.sh` sauvegarde les données puis lance la recherche si elle est activée. À programmer avec un minuteur systemd.
+
+Le CRM a été écrit par DB Vision, puis adapté à la création de sites web par EK Development. Les textes, objectifs et étapes se changent dans [`dbvision/library.py`](dbvision/library.py).
+
 ## Installation
 
 Il faut Python 3.11 ou plus, une boîte mail, et un abonnement Claude (avec Claude Code), ChatGPT (avec Codex) ou Google (avec Antigravity, sous Linux).

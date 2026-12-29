@@ -6,6 +6,10 @@
 !sellbird.yaml
 !sellbird/
 !sellbird/**
+!dbvision/
+!dbvision/**
+!dbvision-1.0.dist-info/
+!dbvision-1.0.dist-info/**
 !prompts/
 !prompts/**
 !skills/

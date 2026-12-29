@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<title>EK Development CRM</title>
+<!-- En premier : la clé d'accès quitte la barre d'adresse avant tout le reste. -->
+<script src="/static/auth.js"></script>
+<link rel="stylesheet" href="/static/dbv/app.css">
+<link rel="manifest" href="/static/dbv/manifest.json">
+<link rel="apple-touch-icon" href="/static/dbv/icon.png">
+<meta name="apple-mobile-web-app-title" content="EK CRM">
+<link rel="icon" href="/static/dbv/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<div id="lock" hidden>
+  <form class="card lock" id="lock-form">
+    <picture><source srcset="/static/dbv/logo-ek-clair.svg" media="(prefers-color-scheme: dark)"><img src="/static/dbv/logo-ek.svg" alt="EK Development" width="200"></picture>
+    <h1>Accès protégé</h1>
+    <p>Ouvre EK Development CRM depuis ton raccourci, ou colle ta clé d'accès.</p>
+    <label>Clé d'accès<input type="password" id="lock-key" autocomplete="off"></label>
+    <button class="btn main">Entrer</button>
+  </form>
+</div>
+<div class="shell" id="shell">
+  <aside>
+    <a class="logo" href="#accueil" aria-label="EK Development CRM, tableau de bord"><img src="/static/dbv/logo-ek-clair.svg" alt="EK Development" width="180"></a>
+    <nav id="nav" aria-label="Rubriques"></nav>
+    <details id="tools"><summary>Réglages et outils</summary><nav id="nav2" aria-label="Outils"></nav></details>
+    <p class="legal">Basé sur <a href="https://github.com/ethanplusai/sellbird" target="_blank" rel="noopener">Sellbird</a>, et le CRM de DB Vision, licence AGPL-3.0</p>
+  </aside>
+  <div class="page">
+    <div class="top">
+      <div class="find"><input type="search" id="find" placeholder="Rechercher un client, un projet, une tâche…" aria-label="Rechercher partout" autocomplete="off"><div id="found" class="pop" hidden></div></div>
+      <details class="menu" id="create"><summary class="btn main">Créer</summary><div class="pop">
+        <button type="button" data-act="project-new">Projet</button><button type="button" data-act="todo-new">Tâche</button><button type="button" data-act="new-person">Prospect</button><button type="button" data-act="meeting-new">Rendez-vous</button><button type="button" data-act="opp-new">Opportunité</button>
+      </div></details>
+      <button type="button" id="mic" aria-label="Parler au logiciel" title="Parler au logiciel"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5v3M8.5 21.5h7"/></svg></button>
+      <section id="voice" class="card stack" aria-label="Assistant vocal" hidden>
+        <div class="row between"><b id="voice-state" role="status"></b><button type="button" class="link" id="voice-close">Fermer</button></div>
+        <textarea id="voice-text" rows="4" maxlength="5000" aria-label="Ta demande" placeholder="Parle ou écris ici"></textarea>
+        <div id="voice-out" class="stack" aria-live="polite"></div>
+        <div class="row"><button type="button" class="btn main" id="voice-send">Envoyer</button><button type="button" class="btn" id="voice-again">Parler</button></div>
+      </section>
+    </div>
+    <nav id="sub" aria-label="Sous-rubriques"></nav>
+    <main id="main" tabindex="-1"></main>
+  </div>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="/static/dbv/app.js"></script>
+<script src="/static/dbv/reviews.js"></script>
+<script src="/static/dbv/work.js"></script>
+<script src="/static/dbv/voice.js"></script>
+</body>
+</html>

@@ -4696,7 +4696,11 @@ async def static_file(path: str):
 
 
 @app.get("/", response_class=HTMLResponse)
-async def dashboard():
+async def dashboard(request: Request = None):
+    # DB Vision Sales (dbvision/): its own page at /, Sellbird's at /?outils=1.
+    import dbvision
+    if dbvision.enabled():
+        return dbvision.page(classic=bool(request and "outils" in request.query_params))
     page = "index.html"
     try:
         from sellbird.config import load_config
