@@ -29,7 +29,7 @@ async function ask_(path, body) {
   try {
     r = await authFetch('/api/dbv' + path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
   } catch { throw new Error('Connexion perdue. Vérifie ta connexion internet.'); }
-  if (r.status === 401 && window.DBV_ONLINE) { location.replace('/connexion'); throw new Error('Connecte-toi à nouveau.'); }
+  if (r.status === 401 && window.DBV_ONLINE) { location.replace(window.DBV_RETOUR ? '/login?from=/crm' : '/connexion'); throw new Error('Connecte-toi à nouveau.'); }
   if (r.status === 401 || r.status === 403) { $('#lock').hidden = false; $('#shell').hidden = true; throw new Error('Accès protégé.'); }
   const d = await r.json().catch(() => null);
   if (!r.ok || d === null) throw new Error((d && d.error) || "Une erreur est survenue, rien n'a été changé.");
@@ -61,9 +61,9 @@ const scoreTag = s => tag(`${s.total}/100 · ${s.label}`, s.total >= 80 ? 'ok' :
 function shell(page) {
   const parent = page === 'projet' ? 'projets' : Object.keys(SUB).find(k => SUB[k].some(x => x[0] === page)) || page;
   const a = now => ([k, label]) => `<a href="#${k}"${k === now ? ' aria-current="page"' : ''}>${label}</a>`;
-  $('#nav').innerHTML = NAV.map(a(parent)).join('');
+  $('#nav').innerHTML = (window.DBV_RETOUR ? `<a href="${window.DBV_RETOUR}">← Espace EK</a>` : '') + NAV.map(a(parent)).join('');
   $('#sub').innerHTML = (SUB[parent] || []).map(a(page)).join('');
-  $('#nav2').innerHTML = NAV2.map(a(page)).join('') + (window.DBV_ONLINE ? '<a href="#" data-act="leave">Se déconnecter</a>' : '');
+  $('#nav2').innerHTML = NAV2.map(a(page)).join('') + (window.DBV_ONLINE && !window.DBV_RETOUR ? '<a href="#" data-act="leave">Se déconnecter</a>' : '');
   $('#tools').open = NAV2.some(n => n[0] === page);
   for (const n of [$('#nav'), $('#sub')]) { const on = n.querySelector('[aria-current]'); if (on) n.scrollLeft = on.offsetLeft - n.offsetLeft - 60; }   // au téléphone, la rubrique ouverte reste visible
 }
